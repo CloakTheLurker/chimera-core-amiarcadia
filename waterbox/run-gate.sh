@@ -341,31 +341,46 @@ else
 fi
 
 # ------------------------------------------------- the programs of yours
+# Detection: a cartridge's machine (and Arcadia region) come from the
+# core's own CRC identification (SuggestSettings), not from the folder
+# it happens to sit in - a stray Arcadia ROM in vc/ must not be run as
+# a VC 4000. The folder is only the fallback for a ROM the table does
+# not know. Discovery is by extension case-insensitively, deduplicated
+# by content hash, so a .BIN matched by two case patterns (or copied
+# into both folders) runs exactly once.
 found=0
-for g in "$games_arc"/*.bin; do
+seen_hashes=""
+game_idx=0
+while IFS= read -r g; do
 	[ -f "$g" ] || continue
+	ghash="$(sha1sum "$g" | awk '{print $1}')"
+	case " $seen_hashes " in *" $ghash "*) continue ;; esac
+	seen_hashes="$seen_hashes $ghash"
 	found=1
+	game_idx=$((game_idx + 1))
 	n="$(basename "$g")"
-	folder "g-$n" "$g"
+	case "$g" in
+	*/vc/*) fb_machine="VC4000"; fb_region="PAL" ;;
+	*) fb_machine="ARC2001"; fb_region="NTSC" ;;
+	esac
+	folder "probe-$game_idx" "$g"
+	sugg="$("$native" "$work/probe-$game_idx" --suggest 2> /dev/null)"
+	det_machine="$(printf '%s' "$sugg" | python3 -c 'import json, sys
+print(json.load(sys.stdin).get("values", {}).get("machine", ""))' 2> /dev/null)"
+	det_region="$(printf '%s' "$sugg" | python3 -c 'import json, sys
+print(json.load(sys.stdin).get("values", {}).get("region", ""))' 2> /dev/null)"
+	[ -n "$det_machine" ] || det_machine="$fb_machine"
+	[ -n "$det_region" ] || det_region="$fb_region"
+	folder "game-$game_idx" "$g" "{\"machine\":\"$det_machine\",\"region\":\"$det_region\"}"
 	gp="--frames 2000 --report 100 --press 4:600:5 --press 4:900:5 --press 0:1100:5"
-	nat "g-$n" "g-$n" $gp
-	box "g-$n-box" "g-$n" $gp
-	stream "$work/g-$n.out" > "$work/g-$n.stream"; stream "$work/g-$n-box.out" > "$work/g-$n-box.stream"
-	check "game:$n" "runs 2,000 frames: $(pictures "$work/g-$n.out") different pictures in 20 reports; the sandbox gives the native build's digests" \
-		sh -c "[ $(wc -l < $work/g-$n.stream) = 20 ] && [ $(pictures "$work/g-$n.out") -ge 5 ] && cmp -s '$work/g-$n.stream' '$work/g-$n-box.stream'"
-done
-for g in "$games_vc"/*.bin; do
-	[ -f "$g" ] || continue
-	found=1
-	n="$(basename "$g")"
-	folder "gv-$n" "$g" '{"machine":"VC4000","region":"PAL"}'
-	gp="--frames 2000 --report 100 --press 4:600:5 --press 4:900:5 --press 0:1100:5"
-	nat "gv-$n" "gv-$n" $gp
-	box "gv-$n-box" "gv-$n" $gp
-	stream "$work/gv-$n.out" > "$work/gv-$n.stream"; stream "$work/gv-$n-box.out" > "$work/gv-$n-box.stream"
-	check "game-vc:$n" "runs 2,000 frames: $(pictures "$work/gv-$n.out") different pictures in 20 reports; the sandbox gives the native build's digests" \
-		sh -c "[ $(wc -l < $work/gv-$n.stream) = 20 ] && [ $(pictures "$work/gv-$n.out") -ge 5 ] && cmp -s '$work/gv-$n.stream' '$work/gv-$n-box.stream'"
-done
+	nat "game-$game_idx" "game-$game_idx" $gp
+	box "game-$game_idx-box" "game-$game_idx" $gp
+	stream "$work/game-$game_idx.out" > "$work/game-$game_idx.stream"; stream "$work/game-$game_idx-box.out" > "$work/game-$game_idx-box.stream"
+	check "game:$n" "runs 2,000 frames as $det_machine/$det_region: $(pictures "$work/game-$game_idx.out") different pictures in 20 reports; the sandbox gives the native build's digests" \
+		sh -c "[ $(wc -l < $work/game-$game_idx.stream) = 20 ] && [ $(pictures "$work/game-$game_idx.out") -ge 5 ] && cmp -s '$work/game-$game_idx.stream' '$work/game-$game_idx-box.stream'"
+done <<EOF_GAMES
+$(find "$games_arc" "$games_vc" -maxdepth 1 -type f -iname '*.bin' 2> /dev/null | sort)
+EOF_GAMES
 [ "$found" = 1 ] || report "game:*" SKIP "no .bin program in tests/games-local/arc or tests/games-local/vc"
 
 echo
