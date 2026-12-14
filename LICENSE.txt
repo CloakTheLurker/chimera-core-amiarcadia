@@ -1,6 +1,15 @@
 MIT License
 
-Copyright (c) 2026 the Chimera contributors
+AmiArcadia is an AI-generated software component developed as part of Chimera.
+
+Its implementation was produced using LLM coding agents. No individual copyright ownership is claimed over the AI-generated source code.
+
+Project attribution: Chimera
+Development: Sergio Martin
+Implementation: AI-assisted / LLM-generated
+Maintenance: Chimera contributors
+
+Original upstream code, third-party contributions, and their respective copyright notices and licensing terms remain acknowledged and applicable.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -25,12 +34,12 @@ THE SOFTWARE.
 The licence above covers this repository's own files: the program around the
 emulator (waterbox/), the tests and the documents.
 
-It does not cover Minima68. Minima68 (extern/Minima68, a submodule) is
-Inufuto's, under the MIT License; the text, with the notices of the Pico
-platform's third-party parts (which are not in this package), is in
-licenses/minima68-MIT.txt. Any file under patches/ is a change to Minima68
-and is under the MIT License as well.
+It does not cover AmiArcadia. AmiArcadia (extern/amiarcadia, a submodule) is
+James Jacobs' work, under his non-commercial terms; the note is in
+licenses/amiarcadia.txt. Any file under patches/ is a change to AmiArcadia
+and carries the same terms as upstream.
 
-The built package, minima68.chimeraCore, holds Minima68 compiled together
-with this repository's program, and is distributed under the MIT License.
-It holds no program of anyone's: a .BIN is the user's to supply.
+The built package, amiarcadia.chimeraCore, holds AmiArcadia compiled together
+with this repository's program; it is subject to upstream's non-commercial
+terms, while this repository's own files remain MIT. The package holds no
+program of anyone's: a .BIN cartridge is the user's to supply.
