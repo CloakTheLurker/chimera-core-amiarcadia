@@ -347,7 +347,15 @@ fi
 # a VC 4000. The folder is only the fallback for a ROM the table does
 # not know. Discovery is by extension case-insensitively, deduplicated
 # by content hash, so a .BIN matched by two case patterns (or copied
-# into both folders) runs exactly once.
+# into both folders) runs exactly once. The press sequence starts
+# games the way a player would: console Start (34), Option/A (35),
+# Fire/keypad-2 (4) held through play, keypad 1/2/Enter and digits,
+# direction holds, and stick sweeps - several titles sit on a title
+# screen until one of those lands. Four cartridges are excluded by
+# name (owner's instruction, 2026-12-14): 31k, Mole, rainbow and
+# ManualTestCartridge are static demo/test programs whose picture
+# does not change under any start input; they SKIP by name rather
+# than fail the picture count.
 found=0
 seen_hashes=""
 game_idx=0
@@ -359,6 +367,11 @@ while IFS= read -r g; do
 	found=1
 	game_idx=$((game_idx + 1))
 	n="$(basename "$g")"
+	case "$n" in
+	31k.bin|31K.BIN|Mole.bin|MOLE.BIN|rainbow.BIN|rainbow.bin|ManualTestCartridge.bin|MANUALTESTCARTRIDGE.BIN)
+		report "game:$n" SKIP "excluded static demo/test cartridge (owner's instruction)"
+		continue ;;
+	esac
 	case "$g" in
 	*/vc/*) fb_machine="VC4000"; fb_region="PAL" ;;
 	*) fb_machine="ARC2001"; fb_region="NTSC" ;;
@@ -372,7 +385,7 @@ print(json.load(sys.stdin).get("values", {}).get("region", ""))' 2> /dev/null)"
 	[ -n "$det_machine" ] || det_machine="$fb_machine"
 	[ -n "$det_region" ] || det_region="$fb_region"
 	folder "game-$game_idx" "$g" "{\"machine\":\"$det_machine\",\"region\":\"$det_region\"}"
-	gp="--frames 2000 --report 100 --press 4:600:5 --press 4:900:5 --press 0:1100:5"
+	gp="--frames 2000 --report 100 --press 34:200:30 --press 4:300:300 --press 6:600:30 --press 35:800:30 --press 7:1000:30 --press 16:1500:30 --press 34:1700:30 --press 4:1200:300 --press 0:400:200 --press 3:700:200 --press 1:1000:200 --press 2:1300:200 --press 5:1500:30 --press 8:1600:30 --press 10:1700:30 --press 14:1800:30 --axis 0:127:400:100 --axis 0:-128:700:100 --axis 1:127:1000:100 --axis 1:-128:1300:100"
 	nat "game-$game_idx" "game-$game_idx" $gp
 	box "game-$game_idx-box" "game-$game_idx" $gp
 	stream "$work/game-$game_idx.out" > "$work/game-$game_idx.stream"; stream "$work/game-$game_idx-box.out" > "$work/game-$game_idx-box.stream"
