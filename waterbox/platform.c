@@ -1,4 +1,5 @@
-/* platform.c - the Chimera platform layer for the WinArcadia/DroidArcadia
+/* platform.c - AmiArcadia: the Chimera platform layer for the
+ * WinArcadia/DroidArcadia
  * console engine (extern/amiarcadia, pinned - see extern/UPSTREAM.md).
  *
  * This file takes the place of upstream's android.c: it defines the

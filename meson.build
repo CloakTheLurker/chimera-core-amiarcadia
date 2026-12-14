@@ -1,4 +1,5 @@
-# chimera-core-winarcadia: WinArcadia/DroidArcadia's Signetics 2650 console
+# chimera-core-amiarcadia: AmiArcadia (the WinArcadia/DroidArcadia
+# Signetics 2650 console
 # engine (extern/amiarcadia, pinned), in miniBox's sandbox, as a Chimera
 # core. Only the console machine files are compiled; waterbox/platform.c is
 # the platform layer (upstream's android.c is not built), and
@@ -11,7 +12,7 @@
 # Guest (core.wbx) build via the cross file waterbox/setup-guest.sh writes
 # (needs miniBox's C++ guest toolchain, build/meson-cpp):
 #     sh waterbox/setup-guest.sh -m <miniBox> && ninja -C build/meson-guest core.wbx
-project('chimera-core-winarcadia', ['c', 'cpp'],
+project('chimera-core-amiarcadia', ['c', 'cpp'],
   default_options: ['c_std=gnu11', 'cpp_std=gnu++17', 'optimization=2', 'debug=false', 'warning_level=0'])
 
 up = 'extern/amiarcadia/DroidArcadia/app/src/main/cpp'

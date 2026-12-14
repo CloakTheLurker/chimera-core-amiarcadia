@@ -1,4 +1,5 @@
-// cinterface.cpp - WinArcadia's console engine as a Chimera core: the
+// cinterface.cpp - AmiArcadia, the WinArcadia/DroidArcadia console
+// engine as a Chimera core: the
 // functions Chimera calls.
 //
 // The machine is upstream's shared Signetics 2650 engine (the

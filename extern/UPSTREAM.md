@@ -22,5 +22,5 @@ except by patches/ (see waterbox/apply-patches.sh).
   LCG hooks in, coin-op sense masking and Elektor fixes out of
   pvi.c. waterbox/platform.c replaces android.c.
 - Licence: upstream's source-available non-commercial terms; see
-  ../licenses/winarcadia.txt. The fork itself carries no licence
+  ../licenses/amiarcadia.txt. The fork itself carries no licence
   file.

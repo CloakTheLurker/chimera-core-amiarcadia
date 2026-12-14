@@ -1,6 +1,7 @@
-# chimera-core-winarcadia
+# chimera-core-amiarcadia
 
-WinArcadia (James Jacobs, Amigan) as a Chimera core: the Signetics
+AmiArcadia: James Jacobs' WinArcadia/DroidArcadia engine as a Chimera
+core: the Signetics
 2650 console family it emulates, minus the coin-ops. Built and
 gated (2026-12-14): the gate ends 34 passed, 0 failed, 2 skipped
 (the key-name check needs a `key_codes.inc` CSX does not carry, and
@@ -9,7 +10,7 @@ docs/SCOPE.md for the scope and verified hardware facts,
 docs/BUILDING.md for building, and AGENTS.md for the rules and the
 decisions already taken.
 
-It produces one file, `winarcadia.chimeraCore`: the pinned
+It produces one file, `amiarcadia.chimeraCore`: the pinned
 DroidArcadia console engine (extern/amiarcadia, with numbered
 patches cutting the coin-ops and Elektor out), a platform layer
 (waterbox/platform.c) in place of upstream's android.c, integer
@@ -34,7 +35,7 @@ A COS snapshot naming one is refused by name at load, and the gate
 proves it. Also out of v1: the Elektor TV Games Computer (deferred,
 phase 2) and every other WinArcadia machine (trainers, computers,
 Pong systems, Type-right). Upstream's terms are non-commercial use
-only (see licenses/winarcadia.txt); publishing and the roster row
+only (see licenses/amiarcadia.txt); publishing and the roster row
 in Chimera are the owner's to decide.
 
 ## Build and test

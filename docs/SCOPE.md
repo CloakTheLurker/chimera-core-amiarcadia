@@ -1,4 +1,4 @@
-# WinArcadia core for Chimera - scope
+# AmiArcadia core for Chimera - scope
 
 WinArcadia (Amigan, by James Jacobs) is a multi-emulator for
 Signetics 2650-based machines. This scope wraps its console subset
@@ -8,10 +8,10 @@ modelled on chimera-core-minima68 and chimera-core-z80tvgame: one
 builds from the same sources, a run-native/run-wbx gate harness,
 and a package built with `waterbox/build-package.sh -r
 <chimera-csx checkout>`. It produces one file,
-`winarcadia.chimeraCore`.
+`amiarcadia.chimeraCore`.
 
 Owner's instruction for this scope (2026-12-13): scope the
-WinArcadia core, excluding Zaccaria and Kitronix coin-ops. That
+AmiArcadia core, excluding Zaccaria and Kitronix coin-ops. That
 exclusion is load-bearing below, not a footnote: upstream carries
 the coin-ops inside the same machine files as the consoles, so
 "leave them untested" is not an exclusion - they have to be cut

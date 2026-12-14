@@ -10,7 +10,7 @@ runs in Chimera on Linux and on Windows.
   toolchain (Chimera's `AGENTS.md`, "Build"). Below, `<miniBox>` is its
   `extern/chimera-common-minibox` folder.
 - On this machine: WSL (Ubuntu), with this checkout reached as
-  `/mnt/c/Users/admin/Documents/AIOpenChamber/Chimera Dev/chimera-core-winarcadia`
+  `/mnt/c/Users/admin/Documents/AIOpenChamber/Chimera Dev/chimera-core-amiarcadia`
   - quote the path everywhere, it has spaces. `core.autocrlf=false` in
   this repo and in the submodule, or the `.sh` scripts arrive with CRLF
   endings and dash refuses them (`set: Illegal option -`). The same
@@ -77,7 +77,7 @@ lists the options they share (`--frames`, `--report`, `--press`,
 waterbox/build-package.sh -r <chimera checkout>
 ```
 
-builds the sandbox core and writes `build/Cores/winarcadia.chimeraCore`
+builds the sandbox core and writes `build/Cores/amiarcadia.chimeraCore`
 in that checkout. `tests/make-project.py` writes a project for a
 cartridge, which Chimera's `chimera-run --project` then plays.
 

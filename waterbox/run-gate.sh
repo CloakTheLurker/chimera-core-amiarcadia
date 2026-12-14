@@ -318,7 +318,7 @@ check "refused:coinop" "COS snapshots naming a Zaccaria (Astro Wars) or Kitronix
 
 # ------------------------------------------------- Chimera's engine
 runner="$chimera_root/build/dll/chimera-run"
-package="$chimera_root/build/Cores/winarcadia.chimeraCore"
+package="$chimera_root/build/Cores/amiarcadia.chimeraCore"
 if [ -n "$chimera_root" ] && [ -x "$runner" ] && [ -f "$package" ]; then
 	mkdir -p "$work/proj"
 	cp "$progs/testprog-arc.bin" "$work/proj/"
@@ -336,8 +336,8 @@ if [ -n "$chimera_root" ] && [ -x "$runner" ] && [ -f "$package" ]; then
 	check "engine:input-polls" "the program's reads of the controls reach Chimera as they happen: ${polls:-none} in 300 frames, ${lags:-?} of them lag frames, at the machine's recommended display aspect of $(sed -n 's/^aspect=//p' "$work/polls.meta" 2> /dev/null); the memory is the run's without counting" \
 		sh -c "[ '${polls:-none}' != none ] && [ '${polls:-0}' -ge $(( 300 - ${lags:-300} )) ] && [ '${lags:-300}' -lt 300 ] && grep -q '^aspect=4:3' '$work/polls.meta' && cmp -s '$work/polls.ram' '$work/engine.ram'"
 else
-	report "engine:project" SKIP "needs CHIMERA_ROOT with build/dll/chimera-run and build/Cores/winarcadia.chimeraCore"
-	report "engine:input-polls" SKIP "needs CHIMERA_ROOT with build/dll/chimera-run and build/Cores/winarcadia.chimeraCore"
+	report "engine:project" SKIP "needs CHIMERA_ROOT with build/dll/chimera-run and build/Cores/amiarcadia.chimeraCore"
+	report "engine:input-polls" SKIP "needs CHIMERA_ROOT with build/dll/chimera-run and build/Cores/amiarcadia.chimeraCore"
 fi
 
 # ------------------------------------------------- the programs of yours

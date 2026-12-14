@@ -1,9 +1,9 @@
-# AGENTS.md - WinArcadia core for Chimera
+# AGENTS.md - AmiArcadia core for Chimera
 
 This repository builds WinArcadia/DroidArcadia's Signetics 2650
 console engine (extern/amiarcadia, warmenhoven fork at a pinned
 commit; see extern/UPSTREAM.md) as a Chimera core. It produces one
-file, `winarcadia.chimeraCore`: the Arcadia 2001 and VC 4000 console
+file, `amiarcadia.chimeraCore`: the Arcadia 2001 and VC 4000 console
 machines, with the Zaccaria and Kitronix coin-ops and the Elektor
 machine excluded by patches (see docs/SCOPE.md).
 

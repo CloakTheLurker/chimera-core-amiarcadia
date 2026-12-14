@@ -1,6 +1,6 @@
 #!/bin/sh
 # Builds the core's package and installs it into a Chimera checkout as
-# build/Cores/winarcadia.chimeraCore.
+# build/Cores/amiarcadia.chimeraCore.
 #
 # A package is the sandboxed core (core.wbx), what the frontend is told about
 # it (waterbox.config, file_slots.json, default_keybinds.json), and the
@@ -27,7 +27,7 @@ done
 chimera_root="$(cd "$chimera_root" && pwd)"
 [ -n "$mb" ] || mb="$chimera_root/extern/chimera-common-minibox"
 
-# WinArcadia as pinned, with this repository's patches, then the guest, via the
+# The engine as pinned, with this repository's patches, then the guest, via the
 # meson cross build
 sh "$here/apply-patches.sh"
 [ -f "$root/build/meson-guest/build.ninja" ] || sh "$here/setup-guest.sh" -m "$mb"
@@ -115,7 +115,7 @@ PYPROV
 
 cores_dir="$chimera_root/build/Cores"
 mkdir -p "$cores_dir"
-zip_path="$cores_dir/winarcadia.chimeraCore"
+zip_path="$cores_dir/amiarcadia.chimeraCore"
 rm -f "$zip_path"
 # deterministic packaging: sorted entries, fixed timestamp/permissions, pinned
 # compression - the package's SHA1 is the core's identity (movies cite it)
@@ -148,7 +148,7 @@ if first != again:
 print(f"package sha1 {first}")
 PYEOF
 
-for cache in "$chimera_root"/build/CoreCache/winarcadia-*; do
+for cache in "$chimera_root"/build/CoreCache/amiarcadia-*; do
 	[ -d "$cache" ] && rm -rf "$cache" || true
 done
 echo "packaged -> $zip_path"
