@@ -1,0 +1,78 @@
+{
+ "_comment": [
+  "Player 1's keys. Fire is X (Z and Space work too) and presses keypad 2, as the side button does.",
+  "The stick axes are on the first game controller's left thumbstick; the panel keys are Enter (Start), and the keypad digits are the number keys."
+ ],
+ "AllTrollers": {
+  "Arcadia 2001 Controls": {
+   "Up": "Up, J1 POV0U, X1 DpadUp",
+   "Down": "Down, J1 POV0D, X1 DpadDown",
+   "Left": "Left, J1 POV0L, X1 DpadLeft",
+   "Right": "Right, J1 POV0R, X1 DpadRight",
+   "Fire": "X, Z, Space, J1 B2, X1 A",
+   "Key0": "0",
+   "Key1": "1",
+   "Key2": "2",
+   "Key3": "3",
+   "Key4": "4",
+   "Key5": "5",
+   "Key6": "6",
+   "Key7": "7",
+   "Key8": "8",
+   "Key9": "9",
+   "KeyClear": "C",
+   "KeyEnter": "Enter",
+   "Start": "Enter",
+   "Option": "O",
+   "Select": "Q"
+  },
+  "VC 4000 Controls": {
+   "Up": "Up, J1 POV0U, X1 DpadUp",
+   "Down": "Down, J1 POV0D, X1 DpadDown",
+   "Left": "Left, J1 POV0L, X1 DpadLeft",
+   "Right": "Right, J1 POV0R, X1 DpadRight",
+   "Fire": "X, Z, Space, J1 B2, X1 A",
+   "Key0": "0",
+   "Key1": "1",
+   "Key2": "2",
+   "Key3": "3",
+   "Key4": "4",
+   "Key5": "5",
+   "Key6": "6",
+   "Key7": "7",
+   "Key8": "8",
+   "Key9": "9",
+   "KeyClear": "C",
+   "KeyEnter": "Enter",
+   "Start": "Enter",
+   "Option": "O",
+   "Select": "Q"
+  }
+ },
+ "AllTrollersAnalog": {
+  "Arcadia 2001 Controls": {
+   "P1 Stick X": {
+    "Value": "X1 LeftThumbX Axis",
+    "Mult": 1.0,
+    "Deadzone": 0.1
+   },
+   "P1 Stick Y": {
+    "Value": "X1 LeftThumbY Axis",
+    "Mult": -1.0,
+    "Deadzone": 0.1
+   }
+  },
+  "VC 4000 Controls": {
+   "P1 Stick X": {
+    "Value": "X1 LeftThumbX Axis",
+    "Mult": 1.0,
+    "Deadzone": 0.1
+   },
+   "P1 Stick Y": {
+    "Value": "X1 LeftThumbY Axis",
+    "Mult": -1.0,
+    "Deadzone": 0.1
+   }
+  }
+ }
+}

@@ -1,0 +1,3 @@
+[submodule "extern/amiarcadia"]
+	path = extern/amiarcadia
+	url = https://github.com/warmenhoven/amiarcadia

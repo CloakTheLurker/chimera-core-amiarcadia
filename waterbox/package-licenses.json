@@ -1,0 +1,24 @@
+{
+ "package": "winarcadia",
+ "effectiveTerms": "Non-commercial use only (upstream terms); this repository's own files are MIT",
+ "commercialUse": "not allowed by the upstream terms - see the note",
+ "note": "The machine engine is WinArcadia/DroidArcadia by James Jacobs (Amigan), pinned in extern/amiarcadia, taken under upstream's source-available non-commercial terms (licenses/winarcadia.txt in this package); the libretro fork carries no licence file and states the same terms. This repository's own wrapper files are MIT (LICENSE.txt). The package contains no program of anyone's: a .BIN cartridge is the user's to supply. Zaccaria and Kitronix coin-op code is excluded (patches/).",
+ "components": [
+  {
+   "name": "chimera-core-winarcadia (integration)",
+   "license": "MIT",
+   "url": "https://github.com/CloakTheLurker/chimera-core-winarcadia",
+   "commit": "{selfCommit}",
+   "file": "LICENSE.txt",
+   "sourceUrl": "https://github.com/CloakTheLurker/chimera-core-winarcadia/archive/{commit}.tar.gz"
+  },
+  {
+   "name": "WinArcadia/DroidArcadia engine (James Jacobs, Amigan)",
+   "license": "Non-commercial use only (upstream terms)",
+   "url": "https://github.com/warmenhoven/amiarcadia",
+   "commit": "{submodule:extern/amiarcadia}",
+   "file": "licenses/winarcadia.txt",
+   "sourceUrl": "https://github.com/warmenhoven/amiarcadia/archive/{commit}.tar.gz"
+  }
+ ]
+}

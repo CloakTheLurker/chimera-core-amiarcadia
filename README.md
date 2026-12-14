@@ -1,0 +1,52 @@
+# chimera-core-winarcadia
+
+WinArcadia (James Jacobs, Amigan) as a Chimera core: the Signetics
+2650 console family it emulates, minus the coin-ops. Built and
+gated (2026-12-14): the gate ends 34 passed, 0 failed, 2 skipped
+(the key-name check needs a `key_codes.inc` CSX does not carry, and
+no local cartridges were supplied for the games leg). Read
+docs/SCOPE.md for the scope and verified hardware facts,
+docs/BUILDING.md for building, and AGENTS.md for the rules and the
+decisions already taken.
+
+It produces one file, `winarcadia.chimeraCore`: the pinned
+DroidArcadia console engine (extern/amiarcadia, with numbered
+patches cutting the coin-ops and Elektor out), a platform layer
+(waterbox/platform.c) in place of upstream's android.c, integer
+sound, trace and memory watches, and two machines:
+
+- **Arcadia 2001** (machine `ARC2001`): Signetics 2650 + 2637 UVI,
+  NTSC or PAL, 128x208 picture.
+- **VC 4000** (machine `VC4000`): Signetics 2650 + 2636 PVI, PAL or
+  NTSC, 128x200 picture.
+
+Each player has a two-axis analogue stick (declared axes, with
+direction buttons merged over them), a Fire button wired to keypad
+2 as on the hardware, and a 12-key keypad; the console adds Start,
+Option and Select panel keys.
+
+Explicitly out, per the owner's instruction of 2026-12-13:
+
+- Zaccaria coin-ops (Astro Wars, Galaxia, Laser Battle, Lazarian).
+- Kitronix coin-ops (Malzak 1, Malzak 2).
+
+A COS snapshot naming one is refused by name at load, and the gate
+proves it. Also out of v1: the Elektor TV Games Computer (deferred,
+phase 2) and every other WinArcadia machine (trainers, computers,
+Pong systems, Type-right). Upstream's terms are non-commercial use
+only (see licenses/winarcadia.txt); publishing and the roster row
+in Chimera are the owner's to decide.
+
+## Build and test
+
+```sh
+git submodule update --init
+meson setup build/meson-native -Dminibox_dir=<miniBox> && ninja -C build/meson-native
+waterbox/setup-guest.sh -m <miniBox> && ninja -C build/meson-guest
+waterbox/build-package.sh -r <chimera checkout>
+CHIMERA_ROOT=<chimera checkout> bash waterbox/run-gate.sh
+```
+
+This core is built on Linux (in WSL on this machine); see
+docs/BUILDING.md. Run the gate before every commit that touches
+what it covers, and say in the commit what it printed.
