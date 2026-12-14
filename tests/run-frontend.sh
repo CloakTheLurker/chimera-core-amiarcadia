@@ -175,7 +175,7 @@ board="$work/probe"; cp "$work/progs/testprog.bin" "$board/testprog.bin"
 printf '{"game":["testprog.bin"]}' > "$board/slots"; printf '{}' > "$board/settings"
 "$runwbx" "$core" "$work/probe" --frames 1 --list-panel > "$work/panel.out" 2> /dev/null
 
-make_project tt $((frames + 100)) "$work/progs/testprog.bin" "press=Fire:99:$frames" "press=Down:149:$frames"
+make_project tt $((frames + 100)) "$work/progs/testprog.bin" "press=P1 Fire:99:$frames" "press=P1 Down:149:$frames"
 "$runner" --project "$work/tt/tt.chimeraProject" "$package" --files "$work/tt" --frames "$frames" \
 	--dump "RAM=$work/engine.ram.bin" > "$work/engine.log" 2>&1
 seen="$(r "$work/engine.ram.bin" padSeen)"
@@ -227,7 +227,7 @@ for g in "$root/tests/games-local"/*.bin; do
 	# live on the one machine, so the test program's panel serves)
 	cp "$work/panel.out" "$work/panel.$tag.out"
 	panel_save="$work/panel.out"; cp "$work/panel.$tag.out" "$work/panel.out"
-	make_project "$tag" $((frames + 100)) "$g" "press=Fire:99:$frames"
+	make_project "$tag" $((frames + 100)) "$g" "press=P1 Fire:99:$frames"
 	cp "$panel_save" "$work/panel.out" 2> /dev/null || true
 	"$runner" --project "$work/$tag/$tag.chimeraProject" "$package" --files "$work/$tag" --frames "$frames" \
 		--dump "RAM=$work/$tag.engine.ram.bin" > "$work/$tag.engine.log" 2>&1

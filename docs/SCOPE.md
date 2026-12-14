@@ -332,9 +332,11 @@ axis value says. A movie records both, and either alone replays
 deterministically.
 
 - Declared buttons per player (12 keypad keys, fire folded into
-  keypad 2, four directions): Up, Down, Left, Right, Fire,
-  Key0-Key9, KeyClear, KeyEnter - the P2 set prefixed. Plus
-  console Start and Select, and the four axes above.
+  keypad 2, four directions), named with their player so the
+  frontend groups them under Player 1 / Player 2: P1 Up, P1 Down,
+  P1 Left, P1 Right, P1 Fire, P1 Key0-Key9, P1 KeyClear,
+  P1 KeyEnter, and the P2 set likewise. Plus console Start,
+  Option and Select, and the four axes above.
 - Self-centring sticks vary by console (the coding guide warns
   programmers about it): a game written for a non-centring stick
   reads paddle positions absolutely, which the axes serve

@@ -137,7 +137,7 @@ nat int60 tv --frames 60 --dump-domain RAM "$work/int60.ram"
 check "prog:interrupts" "the VC 4000 interrupts fire twice a frame (vblank and sprite-complete): $(rv "$work/int60.ram" interrupts) in 60 frames" \
 	sh -c "[ '$(rv "$work/int60.ram" interrupts)' -ge 115 ] && [ '$(rv "$work/int60.ram" interrupts)' -le 121 ]"
 
-fire="$(index t Fire)"; key5="$(index t Key5)"; kclear="$(index t KeyClear)"; startb="$(index t Start)"
+fire="$(index t 'P1 Fire')"; key5="$(index t 'P1 Key5')"; kclear="$(index t 'P1 KeyClear')"; startb="$(index t Start)"
 "$native" "$work/t" --frames 120 --press "$fire":60:60 --dump-domain RAM "$work/eb.ram" > /dev/null 2>&1
 arc_fire="$(ra "$work/eb.ram" keysM)"
 "$native" "$work/t" --frames 120 --press "$key5":60:60 --dump-domain RAM "$work/eb.ram" > /dev/null 2>&1
@@ -323,10 +323,10 @@ if [ -n "$chimera_root" ] && [ -x "$runner" ] && [ -f "$package" ]; then
 	mkdir -p "$work/proj"
 	cp "$progs/testprog-arc.bin" "$work/proj/"
 	python3 "$root/tests/make-project.py" "$package" "$work/proj/test.chimeraProject" 300 \
-		"press=Fire:199:101" "press=Down:249:51" panel="$work/panel.out" -- game="$work/proj/testprog-arc.bin" > /dev/null
+		"press=P1 Fire:199:101" "press=P1 Down:249:51" panel="$work/panel.out" -- game="$work/proj/testprog-arc.bin" > /dev/null
 	"$runner" --project "$work/proj/test.chimeraProject" "$package" --files "$work/proj" --frames 300 \
 		--dump "RAM=$work/engine.ram" > "$work/engine.log" 2>&1
-	box eng t --frames 300 --press "$fire":200:101 --press "$(index t Down)":250:51 --dump-domain RAM "$work/eng.ram"
+	box eng t --frames 300 --press "$fire":200:101 --press "$(index t 'P1 Down')":250:51 --dump-domain RAM "$work/eng.ram"
 	check "engine:project" "a project of the test program with presses plays in Chimera's headless runner to the sandbox runner's memory ($(wc -c < "$work/eng.ram" 2> /dev/null) bytes; the program saw Fire as keysM $(ra "$work/engine.ram" keysM) and Down as paddle $(ra "$work/engine.ram" paddle))" \
 		sh -c "cmp -s '$work/engine.ram' '$work/eng.ram' && [ '$(ra "$work/engine.ram" keysM)' = 8 ] && [ '$(ra "$work/engine.ram" paddle)' = 254 ]"
 	"$runner" --project "$work/proj/test.chimeraProject" "$package" --files "$work/proj" --frames 300 --count-input-polls \

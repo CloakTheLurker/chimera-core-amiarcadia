@@ -324,8 +324,8 @@ ECL_EXPORT const char *GetButtonName(int32_t i)
 {
 	if (i < 0 || i >= kButtons) return "";
 	if (i >= 34) return i == 34 ? "Start" : (i == 35 ? "Option" : "Select");
-	if (i < kButtonsPerPlayer) return kPlayerButtonNames[i];
-	snprintf(g_buttonNames[i], sizeof g_buttonNames[i], "P2 %s", kPlayerButtonNames[i - kButtonsPerPlayer]);
+	snprintf(g_buttonNames[i], sizeof g_buttonNames[i], "%s %s",
+		i < kButtonsPerPlayer ? "P1" : "P2", kPlayerButtonNames[i % kButtonsPerPlayer]);
 	return g_buttonNames[i];
 }
 ECL_EXPORT int IsButtonActive(int32_t i) { return i >= 0 && i < kButtons; }
