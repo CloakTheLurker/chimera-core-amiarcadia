@@ -69,17 +69,14 @@ not a setting in this package.
 
 ### Deferred and out
 
-Deferred past v1 (not excluded forever, not silently half-done):
-
-- **Elektor TV Games Computer** (1979). It shares the 2650 and
-  the 2636 PVI with the VC 4000 (upstream memmaps E basic and F
-  expanded, `elektor.c`), so it is the natural third machine -
-  but its software is cassette programs behind a real keyboard,
-  not cartridges behind keypads. That is its own file-format,
-  BIOS and input scope. Phase 2 candidate.
+Nothing is deferred past v1: the Elektor TV Games Computer
+(1979) shipped as the third machine (see The machines). It
+shares the 2650 and the 2636 PVI with the VC 4000 (upstream
+memmaps E basic and F expanded, `elektor.c`), and its
+cassette format, BIOS variants and AY sound shipped with it.
 
 Out of this package entirely (upstream machines, none of them
-console-overlays of the two above): PIPBUG/BINBUG machines,
+console-overlays of the machines above): PIPBUG/BINBUG machines,
 Signetics Instructor 50, Signetics TWIN, Central Data 2650,
 PHUNSY, Ravensburger Selbstbaucomputer, Hofacker MIKIT 2650,
 AY-3-8500/8550/8600 Pong systems, VTech Type-right. Each brings
@@ -303,6 +300,51 @@ From upstream `interton.c`/`pvi.c` and the coding guide:
   only). Cartridges that enable interrupts and wait on them
   per frame depend on this; the test program covers it.
 
+### Elektor TV Games Computer (2636 PVI + AY-3-8910 pair)
+
+The 1979 hobby-module computer on the same 2650 + 2636 as the
+VC 4000, with an expanded memmap carrying a pair of AY-3-8910
+sound chips. Machine `ELEKTOR`, PAL default (NTSC also runs).
+Upstream's `elektor.c`/`elektor.h` compile unpatched; the
+Elektor ROM-table entries stay in `games.h`, used for memmap
+and BIOS-variant identification only (the test program is
+this repository's own, so `games.h` needs no patch).
+
+Loading is TVC cassettes (`.tvc`), not cartridges: magic $02,
+load address, start address, then the program. The default
+memmap is F expanded (E basic where the table says so); room
+is 12 KB. A raw `.bin` on the Elektor machine is refused as
+the wrong format, and an over-long cassette is refused - the
+gate carries both legs. The test program loads at $0900 with
+a boot jump at $0900 and the interrupt-handler jump at $0903:
+the monitor vectors the frame-1 vblank interrupt through
+($08B9) = $0903, and the reset trampoline at $8BD jumps to
+the TVC start address.
+
+The picture is the same 128x200 PVI window as the VC 4000,
+rendered by upstream's `newpvi` and cropped the same way.
+Input reuses the VC 4000 keypad/paddle/console model (Fire is
+keypad 2, directions force paddle extremes). The paddle
+register reads the X axis: P1 Right reaches digipos top 225,
+P1 Left digipos bottom 1, centre 111 (the per-title Enterprise,
+Hamish and Launching overrides in `configure` keep
+upstream's 0/1 scale for those titles).
+
+Sound adds the AY pair on expanded machines: 6 tone and 6
+noise voices as integer square waves at 110837/pitch Hz, the
+envelope bit reading as full volume exactly as upstream
+approximates it. Pitch 0 is voiced as pitch 1; a noise voice
+with pitch 0 stays silent. The gate's sound leg pokes the AY
+amplitude silent mid-run and checks the mix changes.
+
+Timing is cpl=226 (upstream's Elektor setting: with 227 the
+bottom-left BIOS digits are not always visible), so an
+Elektor frame runs a touch short of the nominal PAL 17,706
+cycles - about 17,646 on the test program, program-dependent
+through the cpl phase effect, with about 652.09 audio samples
+a frame against the nominal 654. The gate pins the measured
+counts rather than the derived rational.
+
 ### Input and lag
 
 This is the part upstream's GUI-centric input model does not
@@ -455,14 +497,16 @@ point value that differs between the native and guest builds
 would break the gate's bit-identical rule, so the gate's audio
 and picture hashes are the proof, not an assumption.
 
-Loading: ROM file slots `.bin` only (raw cartridge images;
-upstream `formats.c`'s containers - AOF, COS snapshots, TVC
-cassettes, ZIP - are out, and `.tvc` means the Elektor cassette
-format upstream, so it is not claimed for a cartridge core).
+Loading: ROM file slots `.bin` for the cartridge machines
+(raw cartridge images) and `.tvc` for the Elektor (cassette
+images: magic $02, load address, start address, then the
+program). Upstream `formats.c`'s other containers - AOF, COS
+snapshots, ZIP - are out.
 A cartridge is copied into the 32K space at its memmap
 addresses. Memmap selection, audited 2026-12-13 over upstream's
 461-entry ROM table (136 Arcadia, 108 Interton, 217 Elektor -
-the Elektor entries drop with that machine):
+kept whole, since the Elektor entries identify its memmap E/F
+and BIOS variants):
 
 - Arcadia: memmap G (Emerson) covers 131 titles; memmap I
   (all-ROM-except-UVI-window mirrors) covers 5 - Golf, Golf
@@ -495,16 +539,16 @@ the Elektor entries drop with that machine):
   patch necessary, and then it enters as a numbered patch with
   its reason, never as a table edit.
 
-`waterbox.config` declaration: machines `ARC2001` and `VC4000`;
-settings `machine` (enum), `region` (enum NTSC/PAL), `lowPass`
-(bool, default on); video capacity 128x208 with the live size
-from `GetVideoWidth/GetVideoHeight` per machine (128x208
-ARC2001, 128x200 VC4000), nominal vsync 60/1 with the exact
-per-region rationals exported; audio 32,768 Hz, capacity 1024
-samples a frame, 2 channels; deterministic; no firmware.
-Controls and axes as listed under Input; the tables in
-`cinterface.cpp` and `waterbox.config` must agree, checked by
-the gate.
+`waterbox.config` declaration: machines `ARC2001`, `VC4000`
+and `ELEKTOR`; settings `machine` (enum), `region` (enum
+NTSC/PAL), `lowPass` (bool, default on); video capacity
+128x208 with the live size from `GetVideoWidth/GetVideoHeight`
+per machine (128x208 ARC2001, 128x200 VC4000 and Elektor),
+nominal vsync 60/1 with the exact per-region rationals
+exported; audio 32,768 Hz, capacity 1024 samples a frame, 2
+channels; deterministic; no firmware. Controls and axes as
+listed under Input; the tables in `cinterface.cpp` and
+`waterbox.config` must agree, checked by the gate.
 
 ## Savestate shape
 
@@ -555,10 +599,10 @@ drawn.
 - Zaccaria and Kitronix coin-ops, as above: files, memmaps,
   ROM-table entries, bezels, DIP switches, hi-scores, coin
   buttons - all of it, with a gate leg proving refusal.
-- Elektor TV Games Computer and every other WinArcadia machine
-  (trainers, computers, Pong, Type-right).
+- Every other WinArcadia machine (trainers, computers, Pong,
+  Type-right).
 - Upstream's own-code/text/image container formats and ZIP
-  loading in `formats.c`; cassette formats for the Elektor.
+  loading in `formats.c`.
 - Per-game hardware hacks from `games.h` beyond memmap and
   title identification, unless a named game cannot run without
   one (then: a named patch, a comment, a games-local leg). The
@@ -574,9 +618,9 @@ drawn.
 - Sprite demultiplexing (upstream's flicker-reduction display
   trick): it changes the picture a TAS would record, so the
   core draws every sprite every frame as the chip does.
-- Trace logger, registers panel and memory watches: phase 2, on
-  the CPU's fetch/read/write hooks, after the gate passes
-  without them.
+- Trace logger, registers panel and memory watches: on the
+  CPU's fetch/read/write hooks, after the gate passed without
+  them (shipped with the Elektor machine).
 - Publishing, the roster row in Chimera: the owner's.
 
 ## Verifications done (2026-12-13, before the build)
@@ -681,14 +725,14 @@ build, item 2).
    (item 11) fails unpatched on a games-local run; each proof
    becomes a named patch.
 5. The trimmed CRC table's region field, if any: v1 keeps
-   region a user setting (NTSC Arcadia, PAL VC 4000 defaults)
-   and uses the table for memmap only.
+   region a user setting (NTSC Arcadia, PAL VC 4000 and Elektor
+   defaults) and uses the table for memmap only.
 
-## Status (2026-12-14): Route B built and gated
+## Status (2026-12-14): Route B built and gated; Elektor third machine
 
 Route B was taken on the owner's instruction. The package builds
 (native reference + miniBox guest, `check-wbx` clean) and the gate
-ends **34 passed, 0 failed, 2 skipped** (key-names needs a
+ends **68 passed, 0 failed, 1 skipped** (key-names needs a
 `key_codes.inc` CSX does not carry; games-local needs cartridges of
 yours). The engine legs play the test program in Chimera's own
 headless runner against the real produced package.
@@ -700,7 +744,15 @@ the VC 4000 vblank interrupt land at the raster positions derived
 in Frame timing, reconciled with the frozen cycle boundaries),
 the picture is cropped from upstream's screen[] at the frame's
 end, and patch 0004 restores the colltable writes DroidArcadia
-dropped. Known limits beyond the scope's list: the VC 4000
+dropped. The Elektor TV Games Computer ships as the third
+machine (TVC cassettes, Philips and hobby-module BIOS
+variants, AY-3-8910 pair as integer square waves, 128x200
+picture, the $0903 interrupt contract); its cpl=226 raster
+runs about 17,646 cycles a frame against the nominal PAL
+17,706, program-dependently, and the gate pins the measured
+sound count rather than the derived rational. The trace
+logger and memory watches shipped with it, on the CPU's
+fetch/read/write hooks. Known limits beyond the scope's list: the VC 4000
 explosion effect is shaped noise while held, not upstream's
 sampled burst; the Kaboom pitch-0 click is not played; Escape and
 Robot Killer keep their undithered colours; no real cartridge was
@@ -718,5 +770,6 @@ and gate, frontend run, games-local pass: three to four days.
 Total roughly nine to twelve focused days. Route C (fresh
 machine) adds about a week for the 2650+PVI/UVI written from the
 data books, and forfeits upstream's per-title knowledge.
-Phase 2 (Elektor, trace/watches) is a further scope each.
-Publishing and the roster row remain the owner's.
+The Elektor machine with its trace/watches scope shipped after
+v1 on the same pattern. Publishing and the roster row remain
+the owner's.

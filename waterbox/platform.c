@@ -45,6 +45,7 @@ IMPORT int table_size_2650[256];
 IMPORT UWORD mirror_r[32768];
 IMPORT ULONG cycles_2650;
 IMPORT UBYTE memory[32768];
+IMPORT UBYTE memflags[32768];
 IMPORT int interrupt_2650;
 IMPORT int slice_2650;
 IMPORT UBYTE r[7];
@@ -74,6 +75,9 @@ EXPORT int p1bgcol[4], p2bgcol[4];
 EXPORT int p1sprcol[6], p2sprcol[6];
 EXPORT int p1rumble, p2rumble;
 EXPORT int ppc;
+EXPORT int psgbase;
+EXPORT int elektor_biosver = ELEKTOR_PHILIPS;
+EXPORT UBYTE startaddr_h, startaddr_l;
 EXPORT int pvibase;
 EXPORT int romsize;
 IMPORT int spriteflip;
@@ -141,11 +145,13 @@ UBYTE da_random_byte(void)
 	return (UBYTE)((g_da_rand_state >> 16) & 0xFF);
 }
 
-/* ---- machines table (console rows only; da.h MACHINES is 2) ------------ */
+/* ---- machines table (da.h MACHINES is 3; the Elektor row is upstream's
+ * own, MEMMAP_F expanded default) ----------------------------------------- */
 EXPORT struct MachineStruct machines[MACHINES] =
 {
 	{ 0, 0, MEMMAP_ARCADIA, REGION_NTSC, 48, 0xFF, 5, 0.0, 0, 0, { 1, 112, 254 }, 0, FALSE, { "START", "A", "B", "RESET" }, 51 },
 	{ 0, 0, MEMMAP_D, REGION_PAL, 40, 0, 5, 0.0, 1, 0, { 1, 112, 225 }, 0x1F00, FALSE, { "START", "SELECT", "-", "RESET" }, 0 },
+	{ 0, 0, MEMMAP_F, REGION_PAL, 36, 0, 5, 0.0, 1, 0, { 1, 111, 225 }, 0x1F00, FALSE, { "START", "UC", "LC", "RESET" }, 0 },
 };
 
 /* ---- pixel sinks (upstream's, minus its GUI display[] painters) ------- */
@@ -201,7 +207,7 @@ static void da_update_margins(void)
 		machines[machine].cpf = 17706.0;
 		dividend = 7812.5f;
 		hidetop = 0;
-		machines[ARCADIA].height = machines[INTERTON].height = 269;
+		machines[ARCADIA].height = machines[INTERTON].height = machines[ELEKTOR].height = 269;
 	}
 	else
 	{
@@ -209,9 +215,9 @@ static void da_update_margins(void)
 		machines[machine].cpf = 14868.5;
 		dividend = 7884.5f;
 		hidetop = 8;
-		machines[ARCADIA].height = machines[INTERTON].height = 226;
+		machines[ARCADIA].height = machines[INTERTON].height = machines[ELEKTOR].height = 226;
 	}
-	machines[ARCADIA].width = machines[INTERTON].width = 164;
+	machines[ARCADIA].width = machines[INTERTON].width = machines[ELEKTOR].width = 164;
 	if (machine == ARCADIA)
 	{
 		absxmin = UVI_HIDELEFT + USG_XMARGIN;
@@ -274,6 +280,23 @@ static int g_snd_lp_state;
 static int g_snd_banger; /* VC4000 explosion bit held */
 static unsigned long g_snd_bang_from;
 
+/* Elektor expanded (MEMMAP_F) AY-3-8910 pair, as integer square waves.
+ * Upstream voices each of the 6 tone and 6 noise channels at
+ * 110837/pitch Hz with 4-bit volumes (envelope bit reads as full,
+ * exactly upstream's approximation); the noise voices share the one
+ * LFSR, stepped at each voice's own rate. Silent when the machine is
+ * not Elektor-expanded. */
+#define DA_PSG_CHANS 6
+static int g_psg_tone_pitch[DA_PSG_CHANS];
+static int g_psg_tone_vol[DA_PSG_CHANS];
+static int g_psg_tone_on[DA_PSG_CHANS];
+static int g_psg_tone_level[DA_PSG_CHANS];
+static unsigned long g_psg_tone_remain[DA_PSG_CHANS];
+static int g_psg_noise_pitch[DA_PSG_CHANS];
+static int g_psg_noise_vol[DA_PSG_CHANS];
+static int g_psg_noise_on[DA_PSG_CHANS];
+static unsigned long g_psg_noise_remain[DA_PSG_CHANS];
+
 void da_sound_set_lowpass(int on) { g_snd_lowpass_on = on; g_snd_lp_state = 0; }
 
 static signed long g_snd_pixclock; /* 3579545 NTSC, 3546895 PAL */
@@ -299,6 +322,20 @@ static void da_snd_emit(void)
 		 * bit has been held (upstream plays a sampled burst on the
 		 * falling edge instead; see docs/SCOPE.md) */
 		noise += (g_snd_lfsr & 1) ? g_snd_tone_vol * 1092 : -(g_snd_tone_vol * 1092);
+	}
+	if (machine == ELEKTOR && memmap == MEMMAP_F)
+	{
+		int c;
+		for (c = 0; c < DA_PSG_CHANS; c++)
+		{
+			if (g_psg_tone_on[c] && g_psg_tone_vol[c])
+				tone += g_psg_tone_level[c] * (long)(g_psg_tone_vol[c] * 1092);
+			if (g_psg_noise_on[c] && g_psg_noise_vol[c])
+			{
+				long amp = (long)(g_psg_noise_vol[c] * 1092);
+				noise += (g_snd_lfsr & 1) ? amp : -amp;
+			}
+		}
 	}
 	v = tone + noise;
 	if (v > 32767) v = 32767;
@@ -335,7 +372,18 @@ static void da_snd_advance_cycles(unsigned long cycles)
 	while (pix)
 	{
 		unsigned long long chunk = pix;
+		int c;
 		if (chunk > g_snd_tone_remain_pix) chunk = g_snd_tone_remain_pix;
+		if (machine == ELEKTOR && memmap == MEMMAP_F)
+		{
+			for (c = 0; c < DA_PSG_CHANS; c++)
+			{
+				if ((g_psg_tone_on[c] || g_psg_noise_on[c]) && g_psg_tone_remain[c] && chunk > g_psg_tone_remain[c])
+					chunk = g_psg_tone_remain[c];
+				if (g_psg_noise_on[c] && g_psg_noise_remain[c] && chunk > g_psg_noise_remain[c])
+					chunk = g_psg_noise_remain[c];
+			}
+		}
 		/* pixels to the next sample boundary (ceil) */
 		{
 			unsigned long long need = (unsigned long long)g_snd_pixclock - g_snd_sample_acc;
@@ -345,6 +393,16 @@ static void da_snd_advance_cycles(unsigned long cycles)
 		if (chunk == 0) chunk = 1;
 		pix -= chunk;
 		g_snd_tone_remain_pix -= (unsigned long)chunk;
+		if (machine == ELEKTOR && memmap == MEMMAP_F)
+		{
+			for (c = 0; c < DA_PSG_CHANS; c++)
+			{
+				if (g_psg_tone_on[c] && g_psg_tone_remain[c])
+					g_psg_tone_remain[c] -= (unsigned long)chunk;
+				if (g_psg_noise_on[c] && g_psg_noise_remain[c])
+					g_psg_noise_remain[c] -= (unsigned long)chunk;
+			}
+		}
 		g_snd_sample_acc += chunk * 32768ULL;
 		while (g_snd_sample_acc >= (unsigned long long)g_snd_pixclock)
 		{
@@ -356,6 +414,24 @@ static void da_snd_advance_cycles(unsigned long cycles)
 			g_snd_tone_level = -g_snd_tone_level;
 			da_snd_step_lfsr();
 			g_snd_tone_remain_pix = half;
+		}
+		if (machine == ELEKTOR && memmap == MEMMAP_F)
+		{
+			for (c = 0; c < DA_PSG_CHANS; c++)
+			{
+				if (g_psg_tone_on[c] && g_psg_tone_remain[c] == 0)
+				{
+					g_psg_tone_level[c] = -g_psg_tone_level[c];
+					g_psg_tone_remain[c] = (unsigned long)((unsigned long long)g_snd_pixclock * (unsigned long long)g_psg_tone_pitch[c] / 110837ULL);
+					if (g_psg_tone_remain[c] == 0) g_psg_tone_remain[c] = 1;
+				}
+				if (g_psg_noise_on[c] && g_psg_noise_remain[c] == 0)
+				{
+					da_snd_step_lfsr();
+					g_psg_noise_remain[c] = (unsigned long)((unsigned long long)g_snd_pixclock * (unsigned long long)g_psg_noise_pitch[c] / 110837ULL);
+					if (g_psg_noise_remain[c] == 0) g_psg_noise_remain[c] = 1;
+				}
+			}
 		}
 	}
 }
@@ -418,6 +494,44 @@ EXPORT void playsound(FLAG force)
 		}
 		else
 			g_snd_banger = 0;
+		if (machine == ELEKTOR && memmap == MEMMAP_F)
+		{
+			/* AY-3-8910 pair: 3 tone + 3 noise voices each, 110837/pitch Hz,
+			 * 4-bit volumes (envelope bit reads as full, as upstream does) */
+			static const int tone_lo[6] = { PSG_PITCHA1_L, PSG_PITCHB1_L, PSG_PITCHC1_L, PSG_PITCHA2_L, PSG_PITCHB2_L, PSG_PITCHC2_L };
+			static const int tone_hi[6] = { PSG_PITCHA1_H, PSG_PITCHB1_H, PSG_PITCHC1_H, PSG_PITCHA2_H, PSG_PITCHB2_H, PSG_PITCHC2_H };
+			static const int tone_mix[6] = { 1, 2, 4, 1, 2, 4 };
+			static const int amp_reg[6] = { PSG_AMPLITUDEA1, PSG_AMPLITUDEB1, PSG_AMPLITUDEC1, PSG_AMPLITUDEA2, PSG_AMPLITUDEB2, PSG_AMPLITUDEC2 };
+			static const int noise_mix[6] = { 8, 0x10, 0x20, 8, 0x10, 0x20 };
+			static const int mixer_reg[6] = { PSG_MIXER1, PSG_MIXER1, PSG_MIXER1, PSG_MIXER2, PSG_MIXER2, PSG_MIXER2 };
+			static const int pitchd_reg[6] = { PSG_PITCHD1, PSG_PITCHD1, PSG_PITCHD1, PSG_PITCHD2, PSG_PITCHD2, PSG_PITCHD2 };
+			int c;
+			for (c = 0; c < DA_PSG_CHANS; c++)
+			{
+				g_psg_tone_vol[c] = (memory[psgbase + amp_reg[c]] & 0x10) ? 15 : (memory[psgbase + amp_reg[c]] & 0x0F);
+				if (!(memory[psgbase + mixer_reg[c]] & tone_mix[c]))
+				{
+					g_psg_tone_pitch[c] = ((memory[psgbase + tone_hi[c]] & 0x0F) * 256) + memory[psgbase + tone_lo[c]];
+					/* upstream voices pitch 0 as 1 rather than dividing by zero */
+					if (g_psg_tone_pitch[c] == 0) g_psg_tone_pitch[c] = 1;
+					g_psg_tone_on[c] = 1;
+				}
+				else { g_psg_tone_on[c] = 0; }
+				g_psg_noise_vol[c] = g_psg_tone_vol[c];
+				if (!(memory[psgbase + mixer_reg[c]] & noise_mix[c]))
+				{
+					g_psg_noise_pitch[c] = memory[psgbase + pitchd_reg[c]] & 0x1F;
+					/* upstream only voices a nonzero noise pitch */
+					g_psg_noise_on[c] = g_psg_noise_pitch[c] ? 1 : 0;
+				}
+				else { g_psg_noise_on[c] = 0; }
+			}
+		}
+		else
+		{
+			int c;
+			for (c = 0; c < DA_PSG_CHANS; c++) g_psg_tone_on[c] = g_psg_noise_on[c] = 0;
+		}
 	}
 	if (pitch != g_snd_pitch)
 	{
@@ -444,6 +558,17 @@ static void da_sound_reset(void)
 	g_snd_lp_state = 0;
 	g_snd_banger = 0;
 	g_snd_bang_from = 0;
+	{
+		int c;
+		for (c = 0; c < DA_PSG_CHANS; c++)
+		{
+			g_psg_tone_pitch[c] = g_psg_noise_pitch[c] = 1;
+			g_psg_tone_vol[c] = g_psg_noise_vol[c] = 0;
+			g_psg_tone_on[c] = g_psg_noise_on[c] = 0;
+			g_psg_tone_level[c] = 1;
+			g_psg_tone_remain[c] = g_psg_noise_remain[c] = 0;
+		}
+	}
 	g_da_audio_samples = 0;
 	g_snd_pixclock = 0;
 }
@@ -460,7 +585,32 @@ static void da_engine_reset(void)
 	for (i = 0; i <= 7; i++) ras[i] = 0;
 	psu = psl = 0;
 	iar = 0;
-	if (machine == ARCADIA)
+	if (machine == ELEKTOR)
+	{
+		/* upstream monitor entry: a BCTA trampoline at $8BD jumps to the
+		 * TVC start address; with no game the monitor idles at $23 */
+		if (game)
+		{
+			memory[0x8B9] = 0x09;
+			memory[0x8BA] = 0x03;
+			memory[0x8BD] = 0x1F;
+			memory[0x8BE] = startaddr_h;
+			memory[0x8BF] = startaddr_l;
+			iar = 0x8BD;
+		}
+		else
+		{
+			iar = 0x23;
+		}
+		for (i = 0x1D00; i <= 0x1D1F; i++)
+			memory[i] = 0;
+		if (whichgame != -1 && known[whichgame].hiscore)
+			psu |= PSU_II;
+		if (whichgame == OMEGALANDINGPOS)
+			psl |= PSL_COM;
+		playsound(FALSE);
+	}
+	else if (machine == ARCADIA)
 	{
 		spriteflip = udgflip = 0;
 		fractionator = 0;
@@ -481,6 +631,7 @@ EXPORT void arcadia_serializerom(void);
 EXPORT void interton_serializerom(void);
 EXPORT void arcadia_setmemmap(void);
 EXPORT void interton_setmemmap(void);
+EXPORT void elektor_setmemmap(void);
 EXPORT void uvi(void);
 EXPORT void newpvi(void);
 
@@ -512,6 +663,8 @@ int da_load_machine(int whichmachine, int whichmemmap, int whichregion, const un
 		memmap = whichmemmap;
 	else if (machine == ARCADIA)
 		memmap = MEMMAP_ARCADIA;
+	else if (machine == ELEKTOR)
+		memmap = MEMMAP_F;
 	else if (romsize_ <= 2048)
 		memmap = MEMMAP_A;
 	else if (romsize_ > 4096)
@@ -536,17 +689,30 @@ int da_load_machine(int whichmachine, int whichmemmap, int whichregion, const un
 	machines[INTERTON].digipos[0] = 1;
 	machines[INTERTON].digipos[1] = 112;
 	machines[INTERTON].digipos[2] = 225;
+	machines[ELEKTOR].digipos[0] = 1;
+	machines[ELEKTOR].digipos[1] = 111;
+	machines[ELEKTOR].digipos[2] = 225;
+	elektor_biosver = ELEKTOR_PHILIPS;
 	if (whichgame >= 0)
 	{
 		if (machine == ARCADIA)
 			flagline = known[whichgame].flagline;
 		else
 			darkenbg = known[whichgame].flagline;
+		if (machine == ELEKTOR)
+			elektor_biosver = known[whichgame].bios;
 		if (whichgame == I_TETRISPOS1 || whichgame == I_TETRISPOS2 || whichgame == I_TETRISPOS3)
 		{
 			machines[INTERTON].digipos[0] = 0x0C;
 			machines[INTERTON].digipos[1] = 0x34;
 			machines[INTERTON].digipos[2] = 0x58;
+		}
+		if (whichgame == ENTERPRISE1POS1 || whichgame == ENTERPRISE1POS2 ||
+		    whichgame == HAMISH1POS1 || whichgame == HAMISH1POS2 || whichgame == HAMISH1POS3 ||
+		    whichgame == LAUNCHINGPOS1 || whichgame == LAUNCHINGPOS2)
+		{
+			machines[ELEKTOR].digipos[0] = 0;
+			machines[ELEKTOR].digipos[1] = 1;
 		}
 	}
 	colourset = (machine == ARCADIA) ? 0 : 1;
@@ -555,18 +721,43 @@ int da_load_machine(int whichmachine, int whichmemmap, int whichregion, const un
 
 	if (machine == ARCADIA)
 		arcadia_setmemmap();
+	else if (machine == ELEKTOR)
+		elektor_setmemmap();
 	else
 		interton_setmemmap();
 
-	/* load the cartridge through upstream's own placement code */
-	IOBuffer = (UBYTE *)rom;
-	offset = 0;
-	serializemode = SERIALIZE_READ;
-	if (machine == ARCADIA)
-		arcadia_serializerom();
+	if (machine == ELEKTOR)
+	{
+		/* TVC cassette image through upstream's own placement: header
+		 * bytes are load address then start address, then the program */
+		int loadaddress, i;
+		game = TRUE;
+		startaddr_h = rom[3];
+		startaddr_l = rom[4];
+		loadaddress = rom[1] * 256 + rom[2];
+		IOBuffer = (UBYTE *)rom;
+		offset = 5;
+		serializemode = SERIALIZE_READ;
+		for (i = 0; i < romsize_ - 5; i++)
+		{
+			UBYTE b = IOBuffer[offset++];
+			if (!(memflags[loadaddress + i] & NOWRITE))
+				memory[loadaddress + i] = b;
+		}
+		IOBuffer = NULL;
+	}
 	else
-		interton_serializerom();
-	IOBuffer = NULL;
+	{
+		/* load the cartridge through upstream's own placement code */
+		IOBuffer = (UBYTE *)rom;
+		offset = 0;
+		serializemode = SERIALIZE_READ;
+		if (machine == ARCADIA)
+			arcadia_serializerom();
+		else
+			interton_serializerom();
+		IOBuffer = NULL;
+	}
 
 	for (y = 0; y < MAXBOXHEIGHT; y++)
 		for (x = 0; x < MAXBOXWIDTH; x++)
@@ -576,6 +767,32 @@ int da_load_machine(int whichmachine, int whichmemmap, int whichregion, const un
 			fgtable[y][x] = 0;
 
 	da_engine_reset();
+
+	if (machine == ELEKTOR)
+	{
+		int i;
+		/* TVC post-load: the PVI picture registers take their picture
+		 * from the program's screen image, and parked sprites keep
+		 * Figure27-style pictures quiet (upstream parse_bytes) */
+		if (elektor_biosver == ELEKTOR_HOBBYMODULE)
+		{
+			for (i = 0; i < 10; i++)
+				memory[0x1FC0 + i] = memory[0x57E + i];
+		}
+		else
+		{
+			for (i = 0; i < 10; i++)
+				memory[0x1FC0 + i] = memory[0x177 + i];
+		}
+		memory[0x1F00 + PVI_SPRITE0BX] =
+		memory[0x1F00 + PVI_SPRITE0BY] =
+		memory[0x1F00 + PVI_SPRITE1BX] =
+		memory[0x1F00 + PVI_SPRITE1BY] =
+		memory[0x1F00 + PVI_SPRITE2BX] =
+		memory[0x1F00 + PVI_SPRITE2BY] =
+		memory[0x1F00 + PVI_SPRITE3BX] =
+		memory[0x1F00 + PVI_SPRITE3BY] = 0xFE;
+	}
 	playsound(FALSE);
 	g_da_input_read = 0;
 	return whichgame;

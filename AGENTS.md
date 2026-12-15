@@ -3,9 +3,9 @@
 This repository builds WinArcadia/DroidArcadia's Signetics 2650
 console engine (extern/amiarcadia, warmenhoven fork at a pinned
 commit; see extern/UPSTREAM.md) as a Chimera core. It produces one
-file, `amiarcadia.chimeraCore`: the Arcadia 2001 and VC 4000 console
-machines, with the Zaccaria and Kitronix coin-ops and the Elektor
-machine excluded by patches (see docs/SCOPE.md).
+file, `amiarcadia.chimeraCore`: the Arcadia 2001, VC 4000 and
+Elektor TV Games Computer console machines, with the Zaccaria and
+Kitronix coin-ops excluded by patches (see docs/SCOPE.md).
 
 Read docs/SCOPE.md (the scope, verifications and decisions) and
 docs/BUILDING.md (build) before changing how the core works.
@@ -110,15 +110,19 @@ once and seen to fail.
   disassembler in the taken files). Watches hook the fetch, and the
   2650 data read/write paths; opcode fetches are exec hits, pokes
   through PokeBus are not hits.
-- Region is a user setting (NTSC Arcadia / PAL VC 4000 defaults);
-  the CRC table selects memmaps only. `SuggestSettings` suggests
-  machine (and Arcadia region) from a known cartridge's CRC.
-- Elektor TV Games Computer deferred (phase 2 scope): shares the
-  2636 but brings cassette formats and a keyboard.
+- Region is a user setting (NTSC Arcadia / PAL VC 4000 and
+  Elektor defaults); the CRC table selects memmaps only.
+  `SuggestSettings` suggests machine (and Arcadia region) from a
+  known cartridge's CRC.
+- Elektor TV Games Computer shipped as the third machine: TVC
+  cassettes (`.tvc`, magic $02 + load/start addresses), Philips
+  and hobby-module BIOS variants, AY-3-8910 pair as integer
+  square waves (envelope bit reads full, pitch 0 voices pitch 1,
+  silent noise at pitch 0), 128x200 picture, the $0903
+  interrupt contract, cpl=226 measured rates pinned in the gate.
 
 ## What is the owner's to decide
 
 Publishing (under the non-commercial upstream terms), the roster
-row in Chimera, moving the submodule pin, and whether the deferred
-Elektor machine and the patchrom compatibility titles are ever
-taken in.
+row in Chimera, moving the submodule pin, and whether the
+patchrom compatibility titles are ever taken in.

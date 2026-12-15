@@ -44,6 +44,7 @@ core_sources = files(
   up / 'arcadia.c',
   up / 'pvi.c',
   up / 'interton.c',
+  up / 'elektor.c',
 )
 
 if meson.is_cross_build()

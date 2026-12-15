@@ -47,6 +47,28 @@
    "Start": "Enter",
    "Option": "O",
    "Select": "Q"
+  },
+  "Elektor TV Games Computer Controls": {
+   "P1 Up": "Up, J1 POV0U, X1 DpadUp",
+   "P1 Down": "Down, J1 POV0D, X1 DpadDown",
+   "P1 Left": "Left, J1 POV0L, X1 DpadLeft",
+   "P1 Right": "Right, J1 POV0R, X1 DpadRight",
+   "P1 Fire": "X, Z, Space, J1 B2, X1 A",
+   "P1 Key0": "0",
+   "P1 Key1": "1",
+   "P1 Key2": "2",
+   "P1 Key3": "3",
+   "P1 Key4": "4",
+   "P1 Key5": "5",
+   "P1 Key6": "6",
+   "P1 Key7": "7",
+   "P1 Key8": "8",
+   "P1 Key9": "9",
+   "P1 KeyClear": "C",
+   "P1 KeyEnter": "Enter",
+   "Start": "Enter",
+   "Option": "O",
+   "Select": "Q"
   }
  },
  "AllTrollersAnalog": {
@@ -63,6 +85,18 @@
    }
   },
   "VC 4000 Controls": {
+   "P1 Stick X": {
+    "Value": "X1 LeftThumbX Axis",
+    "Mult": 1.0,
+    "Deadzone": 0.1
+   },
+   "P1 Stick Y": {
+    "Value": "X1 LeftThumbY Axis",
+    "Mult": -1.0,
+    "Deadzone": 0.1
+   }
+  },
+  "Elektor TV Games Computer Controls": {
    "P1 Stick X": {
     "Value": "X1 LeftThumbX Axis",
     "Mult": 1.0,

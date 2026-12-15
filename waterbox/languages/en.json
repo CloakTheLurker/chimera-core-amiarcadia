@@ -8,13 +8,13 @@
 		"error.coinop": "'%1' is a %2 coin-op cartridge snapshot. This core has no coin-ops: Zaccaria and Kitronix machines are excluded (see docs/SCOPE.md).",
 		"error.bad_format": "'%1' is in a snapshot format this core does not load; supply a raw cartridge (.BIN).",
 		"setting.machine": "Machine",
-		"setting.machine.about": "Arcadia 2001 (Signetics 2637 UVI) or VC 4000 (Signetics 2636 PVI). A known cartridge suggests its machine when the project is made.",
+		"setting.machine.about": "Arcadia 2001 (Signetics 2637 UVI), VC 4000 (Signetics 2636 PVI) or Elektor TV Games Computer (2636 PVI plus AY sound, cassette programs). A known cartridge or cassette suggests its machine when the project is made.",
 		"setting.region": "Region",
 		"setting.region.about": "NTSC (60.19 pictures a second) or PAL (50.08). The Arcadia 2001 is NTSC by default, the VC 4000 PAL; a known Arcadia cartridge suggests its region.",
 		"setting.lowpass": "Low-pass filter",
 		"setting.lowpass.about": "Softens the sound with a one-pole low-pass filter (about 1.5 kHz). It shapes a project's sound, so a movie records it; turn it off for the raw square edges.",
 		"suggest.machine": "This cartridge is an %1 program, so the machine was set to match.",
 		"slot.game": "Cartridge (.BIN)",
-		"slot.game.help": "A raw cartridge image: up to 8 KB for the Arcadia 2001, up to 6 KB for the VC 4000, loaded at $0000."
+		"slot.game.help": "A raw cartridge (.bin, Arcadia 2001 or VC 4000) or an Elektor cassette (.tvc, loaded at its own address, up to 12 KB). The Elektor monitor ROM is built in."
 	}
 }

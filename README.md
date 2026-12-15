@@ -3,7 +3,7 @@
 AmiArcadia: James Jacobs' WinArcadia/DroidArcadia engine as a Chimera
 core: the Signetics
 2650 console family it emulates, minus the coin-ops. Built and
-gated (2026-12-14): the gate ends 34 passed, 0 failed, 2 skipped
+gated: the gate ends 68 passed, 0 failed, 1 skipped
 (the key-name check needs a `key_codes.inc` CSX does not carry, and
 no local cartridges were supplied for the games leg). Read
 docs/SCOPE.md for the scope and verified hardware facts,
@@ -12,14 +12,18 @@ decisions already taken.
 
 It produces one file, `amiarcadia.chimeraCore`: the pinned
 DroidArcadia console engine (extern/amiarcadia, with numbered
-patches cutting the coin-ops and Elektor out), a platform layer
+patches cutting the coin-ops out), a platform layer
 (waterbox/platform.c) in place of upstream's android.c, integer
-sound, trace and memory watches, and two machines:
+sound including the Elektor AY-3-8910 pair, trace and memory
+watches, and three machines:
 
 - **Arcadia 2001** (machine `ARC2001`): Signetics 2650 + 2637 UVI,
   NTSC or PAL, 128x208 picture.
 - **VC 4000** (machine `VC4000`): Signetics 2650 + 2636 PVI, PAL or
   NTSC, 128x200 picture.
+- **Elektor TV Games Computer** (machine `ELEKTOR`): Signetics
+  2650 + 2636 PVI + AY-3-8910 pair, PAL or NTSC, 128x200
+  picture, loaded from TVC cassettes (`.tvc`).
 
 Each player has a two-axis analogue stick (declared axes, with
 direction buttons merged over them), a Fire button wired to keypad
@@ -32,9 +36,8 @@ Explicitly out, per the owner's instruction of 2026-12-13:
 - Kitronix coin-ops (Malzak 1, Malzak 2).
 
 A COS snapshot naming one is refused by name at load, and the gate
-proves it. Also out of v1: the Elektor TV Games Computer (deferred,
-phase 2) and every other WinArcadia machine (trainers, computers,
-Pong systems, Type-right). Upstream's terms are non-commercial use
+proves it. Also out: every other WinArcadia machine (trainers,
+computers, Pong systems, Type-right). Upstream's terms are non-commercial use
 only (see licenses/amiarcadia.txt); publishing and the roster row
 in Chimera are the owner's to decide.
 

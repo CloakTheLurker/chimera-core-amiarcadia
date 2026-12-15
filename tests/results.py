@@ -3,13 +3,13 @@
 machine's memory, from a dump of the RAM domain (the 32 KB bus):
 one name=value a line.
 
-usage: results.py RAM.bin <arc|vc> [NAME]"""
+usage: results.py RAM.bin <arc|vc|elek> [NAME]"""
 
 import sys
 
 w = open(sys.argv[1], "rb").read()
 variant = sys.argv[2] if len(sys.argv) > 2 else "arc"
-base = 0x18D0 if variant == "arc" else 0x1000
+base = {"arc": 0x18D0, "vc": 0x1000, "elek": 0x1000}[variant]
 if len(w) < 0x8000:
     sys.exit("too short to be the 32 KB bus")
 v = {

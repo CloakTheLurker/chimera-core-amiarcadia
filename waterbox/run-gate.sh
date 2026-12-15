@@ -14,11 +14,13 @@
 # docs/BUILDING.md. And Python 3.
 #
 # WHAT RUNS WITH NO FILES OF YOURS: everything. tests/make-testprog.py
-# writes 2650 test programs of this repository's own (Arcadia and VC 4000).
+# writes 2650 test programs of this repository's own (Arcadia, VC 4000
+# and Elektor TVC).
 #
 # WHAT NEEDS YOUR FILES (skipped without them):
 #   tests/games-local/arc/*.bin  Arcadia 2001 cartridges (2000 frames each)
 #   tests/games-local/vc/*.bin   VC 4000 cartridges
+#   tests/games-local/elektor/*.tvc  Elektor TVC cassettes
 #
 # The ways a test passes on a broken thing that these are written against:
 # a machine that did nothing agrees with itself, so a run is first checked
@@ -56,6 +58,7 @@ pictures() { stream "$1" | awk '{print $7}' | sort -u | wc -l; }
 size() { stream "$1" | tail -1 | awk '{print $6}'; }
 ra() { python3 "$root/tests/results.py" "$1" arc "$2" 2> /dev/null; }
 rv() { python3 "$root/tests/results.py" "$1" vc "$2" 2> /dev/null; }
+re() { python3 "$root/tests/results.py" "$1" elek "$2" 2> /dev/null; }
 folder() {
 	fd_name="$1"; fd_game="$2"; fd_settings="${3-{\}}"
 	rm -rf "${work:?}/$fd_name"; mkdir -p "$work/$fd_name"
@@ -101,12 +104,15 @@ progs="$work/progs"
 mkdir -p "$progs"
 python3 "$root/tests/make-testprog.py" "$progs/testprog-arc.bin" arc
 python3 "$root/tests/make-testprog.py" "$progs/testprog-vc.bin" vc
+python3 "$root/tests/make-testprog.py" "$progs/testprog-elek.tvc" elek
 python3 "$root/tests/make-testprog.py" "$progs/nolag.bin" arc nolag
 folder t "$progs/testprog-arc.bin"
 folder q "$progs/nolag.bin"
 folder tv "$progs/testprog-vc.bin" '{"machine":"VC4000","region":"PAL"}'
+folder te "$progs/testprog-elek.tvc" '{"machine":"ELEKTOR","region":"PAL"}'
 
 "$native" "$work/t" --frames 1 --list-panel > "$work/panel.out" 2> /dev/null
+"$native" "$work/te" --frames 1 --list-panel > "$work/panel-elek.out" 2> /dev/null
 check "package:controls" "the package's machine declares the core's own buttons, in the core's order, all live ($(grep -c '^panel' "$work/panel.out") of them)" \
 	python3 - "$here/waterbox.config" "$work/panel.out" <<'PYEOF'
 import json, sys
@@ -115,6 +121,16 @@ lines = [l for l in open(sys.argv[2]).read().splitlines() if l.startswith("panel
 panel = [l[l.index("'") + 1:l.rindex("'")] for l in lines]
 live = [l[l.index("'") + 1:l.rindex("'")] for l in lines if l.endswith("active")]
 want = cfg["machines"][0]["input"]["buttons"]
+sys.exit(0 if panel == want and live == want else 1)
+PYEOF
+check "package:controls-elek" "the Elektor machine declares the same 37 buttons in the same order, all live" \
+	python3 - "$here/waterbox.config" "$work/panel-elek.out" <<'PYEOF'
+import json, sys
+cfg = json.load(open(sys.argv[1]))
+lines = [l for l in open(sys.argv[2]).read().splitlines() if l.startswith("panel ")]
+panel = [l[l.index("'") + 1:l.rindex("'")] for l in lines]
+live = [l[l.index("'") + 1:l.rindex("'")] for l in lines if l.endswith("active")]
+want = cfg["machines"][2]["input"]["buttons"]
 sys.exit(0 if panel == want and live == want else 1)
 PYEOF
 
@@ -136,6 +152,14 @@ check "prog:runs-vc" "the VC 4000 test program runs: it counted $(rv "$work/idle
 nat int60 tv --frames 60 --dump-domain RAM "$work/int60.ram"
 check "prog:interrupts" "the VC 4000 interrupts fire twice a frame (vblank and sprite-complete): $(rv "$work/int60.ram" interrupts) in 60 frames" \
 	sh -c "[ '$(rv "$work/int60.ram" interrupts)' -ge 115 ] && [ '$(rv "$work/int60.ram" interrupts)' -le 121 ]"
+
+nat idlee te --frames 200 --report 25 --dump-domain RAM "$work/idlee.ram"
+check "prog:runs-elek" "the Elektor test program runs: it counted $(re "$work/idlee.ram" frames) frames in 200 (sense seen $(re "$work/idlee.ram" senseSeen), paddle at the Elektor centre $(re "$work/idlee.ram" paddle)), with $(pictures "$work/idlee.out") different pictures in 8 reports at $(size "$work/idlee.out")" \
+	sh -c "[ '$(re "$work/idlee.ram" frames)' = 200 ] && [ '$(re "$work/idlee.ram" senseSeen)' = 1 ] && [ '$(re "$work/idlee.ram" paddle)' = 111 ] && [ $(pictures "$work/idlee.out") -ge 5 ] && [ '$(size "$work/idlee.out")' = 128x200 ]"
+
+nat inte60 te --frames 60 --dump-domain RAM "$work/inte60.ram"
+check "prog:interrupts-elek" "the Elektor vblank and sprite-complete interrupts fire twice a frame: $(re "$work/inte60.ram" interrupts) in 60 frames" \
+	sh -c "[ '$(re "$work/inte60.ram" interrupts)' -ge 115 ] && [ '$(re "$work/inte60.ram" interrupts)' -le 121 ]"
 
 fire="$(index t 'P1 Fire')"; key5="$(index t 'P1 Key5')"; kclear="$(index t 'P1 KeyClear')"; startb="$(index t Start)"
 "$native" "$work/t" --frames 120 --press "$fire":60:60 --dump-domain RAM "$work/eb.ram" > /dev/null 2>&1
@@ -164,6 +188,22 @@ vc_axis="$(rv "$work/eb.ram" paddle)"
 check "prog:axes" "the stick axes reach the paddle registers at their extremes: Arcadia Y full-down reads $arc_axis (digipos top 254), VC 4000 X full-left reads $vc_axis (digipos bottom 1)" \
 	sh -c "[ '$arc_axis' = 254 ] && [ '$vc_axis' = 1 ]"
 
+"$native" "$work/te" --frames 120 --press "$fire":60:60 --dump-domain RAM "$work/eb.ram" > /dev/null 2>&1
+elek_fire="$(re "$work/eb.ram" keysM)"
+"$native" "$work/te" --frames 120 --press "$key5":60:60 --dump-domain RAM "$work/eb.ram" > /dev/null 2>&1
+elek_key5="$(re "$work/eb.ram" keysM)"
+"$native" "$work/te" --frames 120 --press "$kclear":60:60 --dump-domain RAM "$work/eb.ram" > /dev/null 2>&1
+elek_clear="$(re "$work/eb.ram" keysL)"
+"$native" "$work/te" --frames 120 --press "$startb":60:60 --dump-domain RAM "$work/eb.ram" > /dev/null 2>&1
+elek_start="$(re "$work/eb.ram" console)"
+check "prog:buttons-elek" "the Elektor keypad answers like the VC 4000's: Fire/Key5/Clear/Start read $elek_fire/$elek_key5/$elek_clear/$elek_start" \
+	sh -c "[ '$elek_fire' = 143 ] && [ '$elek_key5' = 79 ] && [ '$elek_clear' = 31 ] && [ '$elek_start' = 79 ]"
+
+"$native" "$work/te" --frames 120 --axis 0:-128:60:60 --dump-domain RAM "$work/eb.ram" > /dev/null 2>&1
+elek_axis="$(re "$work/eb.ram" paddle)"
+check "prog:axes-elek" "the Elektor stick drives the same paddle register at the Elektor digital scale: X full-left reads $elek_axis (digipos bottom 1, centre 111)" \
+	sh -c "[ '$elek_axis' = 1 ]"
+
 nat lag q --frames 200 --report 100
 check "prog:lag" "a frame is a lag frame when the program neither polls SENSE nor reads a control: the sense-polling program has $(field "$work/idle.out" lag) lag frames in 200, its twin that spins without polling has $(field "$work/lag.out" lag)" \
 	sh -c "[ '$(field "$work/idle.out" lag)' = 0 ] && [ '$(field "$work/lag.out" lag)' = 200 ]"
@@ -177,6 +217,14 @@ idle_nonzero="$(python3 -c "import sys; d=open(sys.argv[1],'rb').read(); print(a
 expect_snd="$(python3 -c "print((600 * 59474 * 32768) // 3579545)")"
 check "prog:sound" "600 frames hold $total samples (expected $expect_snd within a few, the exact pixel-clock rational), the same pressed or idle, and not silent ($idle_nonzero)" \
 	sh -c "[ $total -ge $((expect_snd - 8)) ] && [ $total -le $((expect_snd + 8)) ] && [ $idle_total = $total ] && [ '$idle_nonzero' = True ] && cmp -s '$work/snd-av/audio.raw' '$work/idle-av/audio.raw'"
+
+mkdir -p "$work/esnd-av" "$work/esnd-psg"
+nat esnd te --frames 600 --report 5 --av-stream "$work/esnd-av"
+nat esndpsg te --frames 600 --report 5 --poke 0x1D08:1:0:1:600 --av-stream "$work/esnd-psg"
+etotal="$(( $(wc -c < "$work/esnd-av/audio.raw" 2> /dev/null) / 4 ))"
+enonzero="$(python3 -c "import sys; d=open(sys.argv[1],'rb').read(); print(any(d))" "$work/esnd-av/audio.raw" 2> /dev/null)"
+check "prog:sound-elek" "600 Elektor frames hold $etotal samples (the cpl=226 raster runs a touch short of the nominal PAL rational, program-dependently, so the count is pinned measured rather than derived), not silent ($enonzero), and muting the AY voice (PSG amplitude at \$1D08 poked to 0) changes the sound" \
+	sh -c "[ $etotal -ge 391200 ] && [ $etotal -le 391310 ] && [ '$enonzero' = True ] && ! cmp -s '$work/esnd-av/audio.raw' '$work/esnd-psg/audio.raw'"
 
 folder lpon "$progs/testprog-arc.bin"; printf '{"lowPass":true}' > "$work/lpon/settings"
 folder lpoff "$progs/testprog-arc.bin"; printf '{"lowPass":false}' > "$work/lpoff/settings"
@@ -213,6 +261,13 @@ check "prog:state-other-box" "a state moved to a new sandbox half way changes no
 box rewind t --frames 1600 --report 5 --rewind --press 4:900:40 --press 4:1300:40
 check "prog:state-rewind" "a state kept at frame 800 and loaded at 1200: the frames after the load repeat those after the save" \
 	repeats "$work/rewind.out" 800 1200 380 5
+
+allrune="--frames 600 --report 10 --press 0:80:30 --press 4:200:100 --press 34:400:5"
+nat alle te $allrune
+box alle-box te $allrune
+for n in alle alle-box; do stream "$work/$n.out" > "$work/$n.stream"; done
+check "prog:sandbox-elek" "native and sandbox print the same $(wc -l < "$work/alle.stream") Elektor digests of memory, picture and sound, with buttons pressed" \
+	same "$work/alle.stream" "$work/alle-box.stream"
 
 # ------------------------------------------------- the bus
 nat bus t --frames 200 --report 25 --dump-domain RAM "$work/bus.ram"
@@ -292,6 +347,28 @@ stream "$work/trn.out" > "$work/trn.stream"; stream "$work/trb.out" > "$work/trb
 check "trace:sandbox" "the trace the sandbox writes is the native trace ($(wc -l < "$work/trn.txt") lines in 60 frames, headed $(head -1 "$work/trn.out")), and tracing changes no frame digest against the untraced run" \
 	sh -c "cmp -s '$work/trn.txt' '$work/trb.txt' && cmp -s '$work/trn.stream' '$work/troff.stream' && cmp -s '$work/trb.stream' '$work/troff.stream' && grep -q '^trace-header 2650: PC, bytes' '$work/trn.out'"
 
+nat wexe-e te --frames 60 --memwatch exec:0:0x0003
+box wexe-e-box te --frames 60 --memwatch exec:0:0x0003
+check "watch:execute-elek" "an execute watch on the monitor's interrupt entry (\$0003, taken through the trampoline the loader installs): hits=$(whits "$work/wexe-e.out") in 60 frames, native and sandbox the same" \
+	sh -c "[ '$(whits "$work/wexe-e.out")' -ge 115 ] && grep '^memcb-watch' '$work/wexe-e.out' > '$work/wexe-e.watch' && grep '^memcb-watch' '$work/wexe-e-box.out' > '$work/wexe-e-box.watch' && cmp -s '$work/wexe-e.watch' '$work/wexe-e-box.watch'"
+
+nat wxrw-e te --frames 60 --memwatch read:0:0x1E88 --memwatch write:0:0x1000 --memwatch read:0:0x0003 --memwatch exec:0:0x0003
+check "watch:read-write-elek" "on the Elektor the same keypad, counter and monitor-entry watches fire as on the VC 4000 (read of the opcode fetch is not a data read)" \
+	sh -c "grep -Eq '^memcb-watch kind=1 scope=0 addr=1e88 hits=[0-9]+ ' '$work/wxrw-e.out' && grep -Eq '^memcb-watch kind=2 scope=0 addr=1000 hits=[0-9]+ value=0 last=60' '$work/wxrw-e.out' && grep -Eq '^memcb-watch kind=1 scope=0 addr=3 hits=0' '$work/wxrw-e.out'"
+
+nat wdet0-e te --frames 300 --report 10 --press 0:100:20 --dump-domain RAM "$work/wdet0-e.ram"
+nat wdet-e te --frames 300 --report 10 --press 0:100:20 --dump-domain RAM "$work/wdet-e.ram" --memwatch read:0:0x1000 --memwatch write:0:0x1000 --memwatch exec:0:0x0003
+box wdet-e-box te --frames 300 --report 10 --press 0:100:20 --dump-domain RAM "$work/wdet-e-box.ram" --memwatch read:0:0x1000 --memwatch write:0:0x1000 --memwatch exec:0:0x0003
+for n in wdet0-e wdet-e wdet-e-box; do stream "$work/$n.out" > "$work/$n.stream"; done
+check "watch:determinism-elek" "300 Elektor frames with presses, watched ($(grep '^memcb hits' "$work/wdet-e.out" | awk '{print $3}') hits) against unwatched: the same digests and RAM, native and sandbox - the callbacks change no byte" \
+	sh -c "cmp -s '$work/wdet0-e.stream' '$work/wdet-e.stream' && cmp -s '$work/wdet0-e.stream' '$work/wdet-e-box.stream' && cmp -s '$work/wdet0-e.ram' '$work/wdet-e.ram' && grep -Eq '^memcb hits [1-9]' '$work/wdet-e-box.out'"
+
+nat trn-e te --frames 60 --report 10 --trace-out "$work/trn-e.txt"
+box trb-e te --frames 60 --report 10 --trace-out "$work/trb-e.txt"
+stream "$work/trn-e.out" > "$work/trn-e.stream"; stream "$work/trb-e.out" > "$work/trb-e.stream"
+check "trace:sandbox-elek" "the Elektor trace in the sandbox is the native trace ($(wc -l < "$work/trn-e.txt") lines in 60 frames)" \
+	sh -c "cmp -s '$work/trn-e.txt' '$work/trb-e.txt' && cmp -s '$work/trn-e.stream' '$work/trb-e.stream'"
+
 # ------------------------------------------------- what is refused
 mkdir -p "$work/none"
 printf '{"game":[]}' > "$work/none/slots"; printf '{}' > "$work/none/settings"
@@ -315,6 +392,14 @@ folder coinmz "$work/malzak1.bin"
 nat coinmz coinmz --frames 1
 check "refused:coinop" "COS snapshots naming a Zaccaria (Astro Wars) or Kitronix (Malzak 1) memmap are refused by name" \
 	sh -c "grep -q \"Init failed.*error.coinop.*Astro Wars\" '$work/coinaw.out' '$work/coinaw.err' && grep -q \"Init failed.*error.coinop.*Malzak 1\" '$work/coinmz.out' '$work/coinmz.err'"
+python3 -c "open('$work/notvc.bin','wb').write(b'x' * 100)"
+folder notvc "$work/notvc.bin" '{"machine":"ELEKTOR","region":"PAL"}'
+nat notvc notvc --frames 1
+check "refused:bin-on-elek" "a raw .bin on the Elektor machine is refused as the wrong format (Elektor loads TVC cassettes)" grep -q "Init failed.*error.bad_format" "$work/notvc.out" "$work/notvc.err"
+python3 -c "open('$work/big.tvc','wb').write(bytes([2, 16, 0, 16, 0]) + b'x' * 13000)"
+folder bigtvc "$work/big.tvc" '{"machine":"ELEKTOR","region":"PAL"}'
+nat bigtvc bigtvc --frames 1
+check "refused:too-long-elek" "a TVC cassette longer than 12 KB is refused, and says so" grep -q "Init failed.*error.too_long" "$work/bigtvc.out" "$work/bigtvc.err"
 
 # ------------------------------------------------- Chimera's engine
 runner="$chimera_root/build/dll/chimera-run"
@@ -338,6 +423,20 @@ if [ -n "$chimera_root" ] && [ -x "$runner" ] && [ -f "$package" ]; then
 else
 	report "engine:project" SKIP "needs CHIMERA_ROOT with build/dll/chimera-run and build/Cores/amiarcadia.chimeraCore"
 	report "engine:input-polls" SKIP "needs CHIMERA_ROOT with build/dll/chimera-run and build/Cores/amiarcadia.chimeraCore"
+	report "engine:project-elek" SKIP "needs CHIMERA_ROOT with build/dll/chimera-run and build/Cores/amiarcadia.chimeraCore"
+fi
+
+if [ -n "$chimera_root" ] && [ -x "$runner" ] && [ -f "$package" ]; then
+	mkdir -p "$work/proje"
+	cp "$progs/testprog-elek.tvc" "$work/proje/"
+	python3 "$root/tests/make-project.py" "$package" "$work/proje/test.chimeraProject" 300 \
+		"machine=ELEKTOR" "region=PAL" \
+		"press=P1 Fire:199:101" "press=P1 Right:249:51" panel="$work/panel-elek.out" -- game="$work/proje/testprog-elek.tvc" > /dev/null
+	"$runner" --project "$work/proje/test.chimeraProject" "$package" --files "$work/proje" --frames 300 \
+		--dump "RAM=$work/engine-e.ram" > "$work/engine-e.log" 2>&1
+	box eng-e te --frames 300 --press "$(index te 'P1 Fire')":200:101 --press "$(index te 'P1 Right')":250:51 --dump-domain RAM "$work/eng-e.ram"
+	check "engine:project-elek" "an Elektor TVC project plays in Chimera's headless runner to the sandbox runner's memory ($(wc -c < "$work/eng-e.ram" 2> /dev/null) bytes; the program saw Fire as keysM $(re "$work/engine-e.ram" keysM) and Right as paddle $(re "$work/engine-e.ram" paddle))" \
+		sh -c "cmp -s '$work/engine-e.ram' '$work/eng-e.ram' && [ '$(re "$work/engine-e.ram" keysM)' = 143 ] && [ '$(re "$work/engine-e.ram" paddle)' = 225 ]"
 fi
 
 # ------------------------------------------------- the programs of yours
@@ -374,6 +473,7 @@ while IFS= read -r g; do
 	esac
 	case "$g" in
 	*/vc/*) fb_machine="VC4000"; fb_region="PAL" ;;
+	*/elektor/*) fb_machine="ELEKTOR"; fb_region="PAL" ;;
 	*) fb_machine="ARC2001"; fb_region="NTSC" ;;
 	esac
 	folder "probe-$game_idx" "$g"
@@ -393,8 +493,9 @@ print(json.load(sys.stdin).get("values", {}).get("region", ""))' 2> /dev/null)"
 		sh -c "[ $(wc -l < $work/game-$game_idx.stream) = 20 ] && [ $(pictures "$work/game-$game_idx.out") -ge 5 ] && cmp -s '$work/game-$game_idx.stream' '$work/game-$game_idx-box.stream'"
 done <<EOF_GAMES
 $(find "$games_arc" "$games_vc" -maxdepth 1 -type f -iname '*.bin' 2> /dev/null | sort)
+$(find "$games/elektor" -maxdepth 1 -type f -iname '*.tvc' 2> /dev/null | sort)
 EOF_GAMES
-[ "$found" = 1 ] || report "game:*" SKIP "no .bin program in tests/games-local/arc or tests/games-local/vc"
+[ "$found" = 1 ] || report "game:*" SKIP "no .bin program in tests/games-local/arc or tests/games-local/vc, and no .tvc in tests/games-local/elektor"
 
 echo
 echo "$ok passed, $failed failed, $skipped skipped"

@@ -1,62 +1,8 @@
 diff --git a/DroidArcadia/app/src/main/cpp/pvi.c b/DroidArcadia/app/src/main/cpp/pvi.c
-index 76306cc..acf68f2 100644
+index 76306cc..94e98a3 100644
 --- a/DroidArcadia/app/src/main/cpp/pvi.c
 +++ b/DroidArcadia/app/src/main/cpp/pvi.c
-@@ -609,7 +609,7 @@ EXPORT void newpvi(void)
-     cpuy = 0;
-     for (cpux = 0; cpux < n4; cpux++)
-     {   bgcread = memory[0x1F00 + PVI_BGCOLOUR];
--        if (memmap != MEMMAP_E && (memory[IE_NOISE] & 0x20)) // invert
-+        if ((memory[IE_NOISE] & 0x20)) // invert
-         {   if (bgcread & 8) // background/grid enable
-             {   changethisbgpixel(bgcread & 7);
-             } else
-@@ -641,7 +641,7 @@ EXPORT void newpvi(void)
-         } else
-         {   for (cpux = 0; cpux < n4; cpux++)
-             {   bgcread = memory[0x1F00 + PVI_BGCOLOUR];
--                if (memmap != MEMMAP_E && (memory[IE_NOISE] & 0x20)) // invert
-+                if ((memory[IE_NOISE] & 0x20)) // invert
-                 {   if (bgcread & 8) // background/grid enable
-                     {   changethisbgpixel(bgcread & 7);
-                     } else
-@@ -706,7 +706,7 @@ MODULE __inline void onepixel(void)
- 
-     if (!dejitter)
-     {   bgcread = memory[0x1F00 + PVI_BGCOLOUR];
--        if (memmap != MEMMAP_E && (memory[IE_NOISE] & 0x20)) // invert
-+        if ((memory[IE_NOISE] & 0x20)) // invert
-         {   if (bgcread & 8) // background/grid enable
-             {   bgc = bgcread & 7;
-             } else
-@@ -735,7 +735,7 @@ MODULE __inline void onepixel(void)
-                 if (horizn & gridline2[pviy]) w = 8; else w = horizn_table[(horizn & 0xC0) >> 6];
-                 if ((pvix & 7) < w)
-                 {   colltable[pviy][pvix] |= 8;
--                    if (memmap != MEMMAP_E && (memory[IE_NOISE] & 0x20)) // invert
-+                    if ((memory[IE_NOISE] & 0x20)) // invert
-                     {   pixelcolour =      ((bgcread & 0x70) >> 4);
-                     } elif (darkenbg)
-                     {   pixelcolour = 15 - ((bgcread & 0x70) >> 4); // 8..15
-@@ -749,7 +749,7 @@ MODULE __inline void onepixel(void)
-             {   if (whichset > 0)
-                 {   horizn = pviread(PVI_HORIZ1 + ((whichset - 2) >> 3));
-                     if (pviread(PVI_VERTGRID + whichset - ((pvix >= 96) ? 1 : 2)) & bitfor[pvix])
--                    {   if (memmap != MEMMAP_E && (memory[IE_NOISE] & 0x20)) // invert
-+                    {   if ((memory[IE_NOISE] & 0x20)) // invert
-                         {   pixelcolour =      ((bgcread & 0x70) >> 4);
-                         } elif (darkenbg)
-                         {   pixelcolour = 15 - ((bgcread & 0x70) >> 4); // 8..15
-@@ -761,7 +761,7 @@ MODULE __inline void onepixel(void)
-                 if (whichset < 38)
-                 {   horizn = pviread(PVI_HORIZ1 + ((whichset + 2) >> 3));
-                     if (pviread(PVI_VERTGRID + whichset + ((pvix >= 96) ? 3 : 2)) & bitfor[pvix])
--                    {   if (memmap != MEMMAP_E && (memory[IE_NOISE] & 0x20)) // invert
-+                    {   if ((memory[IE_NOISE] & 0x20)) // invert
-                         {   pixelcolour =      ((bgcread & 0x70) >> 4);
-                         } elif (darkenbg)
-                         {   pixelcolour = 15 - ((bgcread & 0x70) >> 4); // 8..15
-@@ -1015,16 +1015,9 @@ EXPORT void pvi_vblank(void)
+@@ -1015,16 +1015,11 @@ EXPORT void pvi_vblank(void)
      pviwrite(PVI_SPRITECOLLIDE_M3, (UBYTE) (memory[pvibase + PVI_SPRITECOLLIDE_M3] | 0x40), TRUE); // set VRST bit
      pviwrite(PVI_SPRITECOLLIDE_M4, (UBYTE) (memory[pvibase + PVI_SPRITECOLLIDE_M4] | 0x40), TRUE); // set VRST bit
  
@@ -70,13 +16,15 @@ index 76306cc..acf68f2 100644
 -        {   // assert(machine == ELEKTOR);
 -            memory[0x8CA] = 0; // compatibility fix
 -    }   }
-+    /* Chimera patch: coin-op DIP sense masking and the Elektor
-+       QUEENPOS fix are removed with those machines. */
 +    psu |= PSU_S;
++    if (whichgame == QUEENPOS)
++    {   // Elektor Queen restored with the Elektor machine
++        memory[0x8CA] = 0; // compatibility fix
++    }
  
      interrupt_2650 = TRUE;
      checkinterrupt();
-@@ -1094,7 +1087,7 @@ MODULE void drawmultiplexedsprites(int whichframe)
+@@ -1094,7 +1089,7 @@ MODULE void drawmultiplexedsprites(int whichframe)
              (   (!prevspritedone[whichsprite][i] || multisprite[whichsprite])
               &&  prevsprite[whichframe][whichsprite][i].inuse
               && !protect[whichsprite]
@@ -85,30 +33,3 @@ index 76306cc..acf68f2 100644
                      (        prevsprite[whichframe][whichsprite][i].leftx,
                               prevsprite[multiframe][whichsprite][i].leftx,
                               prevsprite[whichframe][whichsprite][i].topy,
-@@ -1147,7 +1140,7 @@ PERSIST const int consolecolours[8] =
- #endif
- 
-     for (whichsprite = 0; whichsprite < 4; whichsprite++)
--    {   if (pviy == newsprite[whichsprite].starty && (pviy < 253 || whichgame == MOONLANDING1POS || whichgame == MOONLANDING2POS))
-+    {   if (pviy == newsprite[whichsprite].starty && (pviy < 253))
-         {   newsprite[whichsprite].majory =  0;
-             newsprite[whichsprite].minory = -1;
-             newsprite[whichsprite].active = TRUE;
-@@ -1252,7 +1245,7 @@ MODULE void newraster(void)
-             {   bgcread = bgcread & 0xF8;
-                 bgcread |= 7 - known[whichgame].the2ndsize;
-         }   }
--        if (memmap != MEMMAP_E && (memory[IE_NOISE] & 0x20)) // invert
-+        if ((memory[IE_NOISE] & 0x20)) // invert
-         {   if (bgcread & 8) // background/grid enable
-             {   bgc = bgcread & 7;
-             } else
-@@ -1339,7 +1332,7 @@ MODULE void ie_emuinput(void)
-     }   }   }
-     if (console_a    ) { memory[IE_CONSOLE] |= 0x80;                                       console_a--;     } // A
-     if (console_b    ) { memory[IE_CONSOLE] |= 0x20;                                       console_b--;     } // B
--    if (console_reset) { if (machine == ELEKTOR) memory[IE_CONSOLE] |= 0x10; else iar = 0; console_reset--; } // RESET
-+    if (console_reset) { iar = 0; console_reset--; } // RESET (Chimera patch: no Elektor)
- 
-     p1rumble = p2rumble = 0;
- }

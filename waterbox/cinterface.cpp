@@ -181,7 +181,7 @@ static int video_height()
 
 // upstream's screen[] crop -> the canonical picture (see docs/SCOPE.md):
 // Arcadia: screen x 17..144 (128 wide at scroll 0), y 0..207.
-// VC 4000: screen x 21..148, y (20 - hidetop)..(+199).
+// VC 4000 and Elektor: screen x 21..148, y (20 - hidetop)..(+199).
 static void convert_picture()
 {
 	const int x0 = (g_machineId == ARCADIA) ? 17 : 21;
@@ -224,6 +224,7 @@ ECL_EXPORT const char *SuggestSettings(void)
 		int id = da_identify(bin, size, &region);
 		if (id == ARCADIA) machineValue = "ARC2001";
 		else if (id == INTERTON) machineValue = "VC4000";
+		else if (id == ELEKTOR) machineValue = "ELEKTOR";
 		free(bin);
 	}
 	if (machineValue && region >= 0)
@@ -250,6 +251,8 @@ ECL_EXPORT int Init(void)
 	g_machineId = ARCADIA;
 	if (wbx_setting_str("machine", setting, sizeof setting) && strcmp(setting, "VC4000") == 0)
 		g_machineId = INTERTON;
+	else if (strcmp(setting, "ELEKTOR") == 0)
+		g_machineId = ELEKTOR;
 	g_region = (g_machineId == ARCADIA) ? REGION_NTSC : REGION_PAL;
 	setting[0] = '\0';
 	if (wbx_setting_str("region", setting, sizeof setting) && strcmp(setting, "PAL") == 0)
@@ -302,7 +305,27 @@ ECL_EXPORT int Init(void)
 		free(bin);
 		return 0;
 	}
-	room = (g_machineId == ARCADIA) ? 32768 : 6144;
+	if (g_machineId == ELEKTOR)
+	{
+		/* the Elektor loads TVC cassettes, not raw cartridges: magic
+		 * $02, load address, start address, then the program */
+		int loadaddress;
+		if (size < 6 || bin[0] != 0x02)
+		{
+			snprintf(g_loadError, sizeof g_loadError, "error.bad_format" TEXT_ARG "%s", gameName);
+			free(bin);
+			return 0;
+		}
+		loadaddress = bin[1] * 256 + bin[2];
+		if (loadaddress + size - 5 > 32768)
+		{
+			snprintf(g_loadError, sizeof g_loadError, "error.too_long" TEXT_ARG "%s" TEXT_ARG "%ld" TEXT_ARG "%d",
+				gameName, size, 32768 - loadaddress + 5);
+			free(bin);
+			return 0;
+		}
+	}
+	room = (g_machineId == ARCADIA) ? 32768 : (g_machineId == ELEKTOR ? 12288 : 6144);
 	if (size > room)
 	{
 		snprintf(g_loadError, sizeof g_loadError, "error.too_long" TEXT_ARG "%s" TEXT_ARG "%ld" TEXT_ARG "%ld",

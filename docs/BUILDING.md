@@ -25,21 +25,25 @@ warmenhoven/amiarcadia libretro fork, is a submodule,
 8ca27c925833fe0021475155512c7f467924f647 (see `extern/UPSTREAM.md`).
 Only the console engine files are compiled
 (`DroidArcadia/app/src/main/cpp/2650.c`, `arcadia.c`, `pvi.c`,
-`interton.c`); the Android front end, the libretro shim, the Elektor
-machine and the Zaccaria/Kitronix coin-op files are not built. The
-platform layer is `waterbox/platform.c` (upstream's `android.c` is not
+`interton.c`, `elektor.c`); the Android front end, the libretro
+shim and the Zaccaria/Kitronix coin-op files are not built.
+The platform layer is `waterbox/platform.c` (upstream's `android.c` is not
 compiled), and `waterbox/cinterface.cpp` is what Chimera calls.
 
 Changes from upstream are numbered patches in `patches/`, never edits
 left in the submodule tree:
 
-- `0001-headers`: da.h/games.h trimmed to the two consoles (Elektor
-  ROM entries and coin-op memmaps/machines removed, table renumbered),
-  plus the Chimera hook declarations.
+- `0001-headers`: da.h trimmed to the three consoles (coin-op
+  machines and memmaps removed, MACHINES is 3 with the Elektor
+  row, Elektor POS defines kept), plus the Chimera hook
+  declarations. games.h needs no patch: the trimmed table with
+  the Elektor block restored round-trips to upstream HEAD.
 - `0002-2650`: coin-op banking/interrupt paths out of 2650.c; the
-  input-poll, SENSE-poll and LCG hooks in; host `rand()` out.
-- `0003-pvi`: coin-op sense masking and the Elektor fixes out of
-  pvi.c.
+  input-poll, trace-fetch, SENSE-poll and LCG hooks in; host
+  `rand()` out.
+- `0003-pvi`: coin-op sense masking out of pvi.c (the Elektor
+  Queen fix and Moonlanding exception stay); the demultiplex
+  Asteroids variant out with that feature.
 - `0004-arcadia`: restore the colltable writes DroidArcadia dropped
   (WinArcadia has them; without them sprite/background collisions
   never fire in the per-pixel renderer).
@@ -64,7 +68,8 @@ waterbox/setup-guest.sh -m <miniBox> && ninja -C build/meson-guest
 Both runners take a work folder that holds what the sandbox would
 see: the cartridge under its name, a file `slots`
 (`{"game":["game.bin"]}`) and a file `settings`. The VC 4000 folder
-needs `{"machine":"VC4000","region":"PAL"}`. `waterbox/gate-harness.h`
+needs `{"machine":"VC4000","region":"PAL"}`; the Elektor folder
+a `.tvc` cassette with `{"machine":"ELEKTOR","region":"PAL"}`. `waterbox/gate-harness.h`
 lists the options they share (`--frames`, `--report`, `--press`,
 `--axis`, `--inputs`, `--watch`, `--vid-out`, `--av-stream`,
 `--dump-domain`, `--list-panel`, `--trace-out`, `--dump-registers`,
@@ -94,10 +99,11 @@ characters and a sprite, set the sound registers, count frames by
 polling SENSE, count VC 4000 interrupts, and echo keypad, paddle and
 collision reads into a results block; `tests/results.py` reads it.
 
-As built and gated on 2026-12-14: **34 passed, 0 failed, 2 skipped**
-(the key-name check needs a `key_codes.inc` CSX does not carry; the
-games-local leg needs cartridges of yours in
-`tests/games-local/arc/` or `tests/games-local/vc/`, 2,000 frames
+As built and gated: **68 passed, 0 failed, 1 skipped**
+(the key-name check needs a `key_codes.inc` CSX does not carry;
+the games-local leg needs cartridges of yours in
+`tests/games-local/arc/`, `tests/games-local/vc/` or
+`tests/games-local/elektor/` (`.tvc`), 2,000 frames
 each through both runners). The gate's engine legs play the test
 program in Chimera's own headless runner and compare its RAM with the
 sandbox runner's, including live input polls. Several legs failed

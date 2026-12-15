@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
-"""Writes the test programs (testprog-arc.bin, testprog-vc.bin) of this
-repository's own: Signetics 2650 machine code, assembled by the small
-assembler below. They are nobody's games.
+"""Writes the test programs (testprog-arc.bin, testprog-vc.bin,
+testprog-elek.tvc) of this repository's own: Signetics 2650 machine
+code, assembled by the small assembler below. They are nobody's games.
 
-Both programs set up their video chip (Arcadia: 2637 UVI; VC 4000:
-2636 PVI), draw built-in and user-defined characters with a sprite
-overlapping a background block, set the tone/noise registers, enable
-the VC 4000's vblank interrupt (handler counting at the results), then
+The console programs set up their video chip (Arcadia: 2637 UVI;
+VC 4000: 2636 PVI), draw built-in and user-defined characters with a
+sprite overlapping a background block, set the tone/noise registers,
+enable the vblank interrupt (handler counting at the results), then
 loop once per frame: wait for SENSE high, sample collisions (twice,
 for the read-once reset), keypads, paddle and pitch echo into the
-results block, wait for SENSE low, and count the frame. The gate
-presses buttons and axes and checks the echoes in tests/results.py.
+results block, wait for SENSE low, and count the frame. The Elektor
+program is the VC 4000 program rebuilt at $0A00 with an AY PSG tone
+added, wrapped as a TVC cassette. The gate presses buttons and axes
+and checks the echoes in tests/results.py.
 
-usage: make-testprog.py <out.bin> <arc|vc> [nopad]
+usage: make-testprog.py <out.bin> <arc|vc|elek> [nopad]
 
 nopad writes the twin that never reads keypad or paddle (for the lag
 test: it still polls SENSE, so on this core it is not a lag frame
@@ -137,6 +139,7 @@ def hexbytes(lines):
 
 
 def program(variant, nopad):
+    origin = {"arc": 0, "vc": 0, "elek": 0x0900}[variant]
     if variant == "arc":
         res = 0x18D0
         keyaddrs = [0x1900, 0x1901, 0x1902]
@@ -237,13 +240,22 @@ def program(variant, nopad):
         paddle = 0x1FCC
         pitchreg = 0x1E80  # IE_NOISE: PVI_PITCH is write-only, this reads back $0C upstream
         intcount = res + 10
+        if variant == "elek":
+            # AY-3-8910 voice: tone A at 110837/200 Hz, full volume,
+            # mixer left as reset (all tones enabled). Proves the PSG
+            # path contributes to the mixed sound.
+            lines += [
+                "LODI r0, #$C8", "STRA r0, $1D00",   # PSG pitch A low
+                "LODI r0, #$00", "STRA r0, $1D01",   # PSG pitch A high
+                "LODI r0, #$0F", "STRA r0, $1D08",   # PSG amplitude A1 = 15
+            ]
 
     # zero the results block (16 bytes)
     lines.append("LODI r0, #$00")
     for a in range(res, res + 16):
         lines.append("STRA r0, $%04X" % a)
 
-    if variant == "vc":
+    if variant in ("vc", "elek"):
         lines += [
             "CPSU #$20",                      # enable interrupts (clear PSU II inhibit)
         ]
@@ -319,7 +331,7 @@ def program(variant, nopad):
         ]
     body += ["BCTA un, waithigh"]
     lines += body
-    if variant == "vc":
+    if variant in ("vc", "elek"):
         lines += [
             # the handler preserves r0 and the condition codes: the main
             # loop branches on TPSU's CC, and an interrupt landing
@@ -337,10 +349,18 @@ def program(variant, nopad):
             "ANDI r1, #$C0",
             "RETE un",
         ]
-    code = assemble(lines)
+    code = assemble(lines, origin=origin)
     if variant == "vc":
         # pad to 4096 so an unknown ROM lands on memmap C (cartridge RAM)
         code = code + bytes(4096 - len(code))
+    if variant == "elek":
+        # TVC cassette: magic $02, load address, start address, program.
+        # Loads at $0900 into Elektor user RAM; the monitor's vblank
+        # vector jumps indirect through ($08B9) = $0903 from the very
+        # first frame, so $0900 holds a boot jump and $0903 the jump to
+        # the interrupt handler (the program's own first two words).
+        assert len(code) < 0x700, "elektor test program must fit $0900..$0FFF"
+        code = bytes([0x02, 0x09, 0x00, 0x09, 0x00]) + code
     return code
 
 
