@@ -3,7 +3,9 @@
 Appended to extern/amiarcadia (a submodule of the whole
 warmenhoven/amiarcadia repository) at build time by nobody - this
 note lives beside the submodule; the submodule itself is untouched
-except by patches/ (see waterbox/apply-patches.sh).
+except by patches/ (see waterbox/apply-patches.sh) and by the
+WinArcadia image deletions below (working-tree deletions, not a
+patch: the files are data, never compiled).
 
 - Repository: https://github.com/warmenhoven/amiarcadia
   (the libretro fork of James Jacobs' DroidArcadia; the author's
@@ -16,6 +18,19 @@ except by patches/ (see waterbox/apply-patches.sh).
   games.h, arcadia.h, interton.h, elektor.h. Everything else in
   the submodule (android.c, coin-ops.c, zaccaria.*, malzak.*,
   formats.c, the Java/Android tree, WinArcadia/) is not compiled.
+- WinArcadia images removed (365 files): the box-art scans
+  (box-*.bmp), overlay-card photos (o-*.bmp), bezel art
+  (bezel-*.bmp), hardware and product photos (c-*.bmp), game
+  glyph icons (e-*.ico, i-*.ico and the top-level game .icos),
+  other photos and sprite strips, four game-art machine icons
+  and malzak.ico. They are packaging scans, photographed
+  hardware and game artwork that would violate copyright under
+  Wikimedia Commons rules (they clear the threshold of
+  originality). Kept (149 files): generic UI and machine
+  icons, tape and cursor glyphs, the three simple hardware
+  diagrams (c-phunsy, c-pipbug, c-radiobulletin), the
+  developer's own images (amigan.bmp, central.bmp,
+  rectangl.bmp) and simple logo and symbol bitmaps.
 - patches/0001-0004 (see patches/): console-only trim of da.h
   (coin-op memmaps/machines removed, MACHINES is 3 with the
   Elektor row, Chimera hooks in; games.h needs no patch, its
