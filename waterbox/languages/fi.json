@@ -1,0 +1,20 @@
+{
+	"texts": {
+		"common.a_saved_data_file_is_identified": "tallennustiedosto tunnistetaan päätteestään, .sav.",
+		"error.no_file": "Projektissa ei ole pelikasettitiedostoa (.BIN).",
+		"error.not_read": "Kasettia '%1' ei voitu lukea.",
+		"error.too_long": "'%1' on %2 tavua, pidempi kuin tämän koneen kasetti voi olla (%3 tavua).",
+		"error.too_short": "'%1' on tyhjä (%2 tavua); kasettitiedosto (.BIN) sisältää ohjelman, joka suoritetaan kohdasta $0000.",
+		"error.coinop": "'%1' on kolikkopelikone %2:n kasettitallenne. Tässä ytimessä ei ole kolikkopelejä: Zaccaria- ja Kitronix-koneet on jätetty pois (ks. docs/SCOPE.md).",
+		"error.bad_format": "'%1' on tilannekuvamuodossa, jota tämä ydin ei lataa; anna raaka kasetti (.BIN).",
+		"setting.machine": "Kone",
+		"setting.machine.about": "Arcadia 2001 (Signetics 2637 UVI), VC 4000 (Signetics 2636 PVI) tai Elektor TV Games Computer (2636 PVI plus AY-ääni, kasettiohjelmat). Tuttu kasetti tai äänikasetti ehdottaa konettaan projektia luotaessa.",
+		"setting.region": "Alue",
+		"setting.region.about": "NTSC (60,19 kuvaa sekunnissa) tai PAL (50,08). Arcadia 2001 on oletuksena NTSC, VC 4000 PAL; tuttu Arcadia-kasetti ehdottaa aluettaan.",
+		"setting.lowpass": "Alipäästösuodatin",
+		"setting.lowpass.about": "Pehmentää ääntä ensimmäisen asteen alipäästösuodattimella (noin 1,5 kHz). Se muokkaa projektin ääntä, joten elokuva tallentaa sen; kytke se pois, jos haluat koneen raa'at neliöreunat.",
+		"suggest.machine": "Tämä kasetti on %1-ohjelma, joten kone asetettiin vastaavaksi.",
+		"slot.game": "Kasetti (.BIN)",
+		"slot.game.help": "Raaka kasetti (.bin, Arcadia 2001 tai VC 4000) tai Elektor-äänikasetti (.tvc, ladataan omaan osoitteeseensa, enintään 12 KB). Elektorin monitori-ROM on sisäänrakennettu."
+	}
+}

@@ -1,0 +1,20 @@
+{
+	"texts": {
+		"common.a_saved_data_file_is_identified": "en fil med gemte data genkendes på sin endelse, .sav.",
+		"error.no_file": "Der er ingen patronfil (.BIN) i projektet.",
+		"error.not_read": "Patronen '%1' kunne ikke læses.",
+		"error.too_long": "'%1' er %2 byte, længere end en patron til denne maskine kan være (%3 byte).",
+		"error.too_short": "'%1' er tom (%2 byte); en patronfil (.BIN) indeholder programmet, der kører fra $0000.",
+		"error.coinop": "'%1' er et snapshot af en patron til %2-møntautomaten. Denne kerne har ingen møntautomater: Zaccaria- og Kitronix-maskinerne er udeladt (se docs/SCOPE.md).",
+		"error.bad_format": "'%1' er i et snapshot-format, som denne kerne ikke indlæser; lever en rå patron (.BIN).",
+		"setting.machine": "Maskine",
+		"setting.machine.about": "Arcadia 2001 (Signetics 2637 UVI), VC 4000 (Signetics 2636 PVI) eller Elektor TV Games Computer (2636 PVI plus AY-lyd, kassetteprogrammer). En kendt patron eller kassette foreslår sin maskine, når projektet oprettes.",
+		"setting.region": "Region",
+		"setting.region.about": "NTSC (60,19 billeder i sekundet) eller PAL (50,08). Arcadia 2001 er NTSC som standard, VC 4000 PAL; en kendt Arcadia-patron foreslår sin region.",
+		"setting.lowpass": "Lavpasfilter",
+		"setting.lowpass.about": "Bløder lyden med et lavpasfilter af første orden (ca. 1,5 kHz). Det former et projekts lyd, så en film optager det; slå det fra for de rå firkantkanter.",
+		"suggest.machine": "Denne patron er et %1-program, så maskinen blev sat til at passe.",
+		"slot.game": "Patron (.BIN)",
+		"slot.game.help": "En rå patron (.bin, Arcadia 2001 eller VC 4000) eller en Elektor-kassette (.tvc, indlæst på sin egen adresse, op til 12 KB). Elektor-monitor-ROM'en er indbygget."
+	}
+}

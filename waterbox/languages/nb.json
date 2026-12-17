@@ -1,0 +1,20 @@
+{
+	"texts": {
+		"common.a_saved_data_file_is_identified": "en fil med lagrede data kjennes igjen på filendelsen, .sav.",
+		"error.no_file": "Det er ingen spillkassettfil (.BIN) i prosjektet.",
+		"error.not_read": "Spillkassetten '%1' kunne ikke leses.",
+		"error.too_long": "'%1' er %2 byte, lengre enn en spillkassett til denne maskinen kan være (%3 byte).",
+		"error.too_short": "'%1' er tom (%2 byte); en spillkassettfil (.BIN) inneholder programmet som kjører fra $0000.",
+		"error.coinop": "'%1' er et snapshot av en spillkassett til %2-arkadeautomaten. Denne kjernen har ingen arkadeautomater: Zaccaria- og Kitronix-maskinene er utelatt (se docs/SCOPE.md).",
+		"error.bad_format": "'%1' er i et snapshot-format som denne kjernen ikke laster; lever en rå spillkassett (.BIN).",
+		"setting.machine": "Maskin",
+		"setting.machine.about": "Arcadia 2001 (Signetics 2637 UVI), VC 4000 (Signetics 2636 PVI) eller Elektor TV Games Computer (2636 PVI pluss AY-lyd, kassettprogrammer). En kjent spillkassett eller kassett foreslår maskinen sin når prosjektet opprettes.",
+		"setting.region": "Region",
+		"setting.region.about": "NTSC (60,19 bilder i sekundet) eller PAL (50,08). Arcadia 2001 er NTSC som standard, VC 4000 PAL; en kjent Arcadia-spillkassett foreslår regionen sin.",
+		"setting.lowpass": "Lavpassfilter",
+		"setting.lowpass.about": "Mykner lyden med et lavpassfilter av første orden (ca. 1,5 kHz). Det former lyden i et prosjekt, så en film tar det opp; slå det av for maskinens rå firkantkanter.",
+		"suggest.machine": "Denne spillkassetten er et %1-program, så maskinen ble satt til å passe.",
+		"slot.game": "Spillkassett (.BIN)",
+		"slot.game.help": "En rå spillkassett (.bin, Arcadia 2001 eller VC 4000) eller en Elektor-kassett (.tvc, lastet inn på sin egen adresse, opptil 12 KB). Elektor-monitor-ROM-en er innebygd."
+	}
+}

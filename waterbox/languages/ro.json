@@ -1,0 +1,20 @@
+{
+	"texts": {
+		"common.a_saved_data_file_is_identified": "un fișier de date salvate se recunoaște după extensia lui, .sav.",
+		"error.no_file": "Nu există niciun fișier de cartuș (.BIN) în proiect.",
+		"error.not_read": "Cartușul '%1' nu a putut fi citit.",
+		"error.too_long": "'%1' are %2 octeți, mai mult decât poate avea un cartuș pentru această mașină (%3 octeți).",
+		"error.too_short": "'%1' este gol (%2 octeți); un fișier de cartuș (.BIN) conține programul care rulează de la $0000.",
+		"error.coinop": "'%1' este un instantaneu al unui cartuș de arcadă %2. Acest nucleu nu are jocuri de arcadă: aparatele Zaccaria și Kitronix sunt excluse (vezi docs/SCOPE.md).",
+		"error.bad_format": "'%1' este într-un format de instantaneu pe care acest nucleu nu îl încarcă; furnizați un cartuș brut (.BIN).",
+		"setting.machine": "Mașină",
+		"setting.machine.about": "Arcadia 2001 (Signetics 2637 UVI), VC 4000 (Signetics 2636 PVI) sau Elektor TV Games Computer (2636 PVI plus sunet AY, programe pe casetă). Un cartuș sau o casetă cunoscută sugerează aparatul său când se creează proiectul.",
+		"setting.region": "Regiune",
+		"setting.region.about": "NTSC (60,19 imagini pe secundă) sau PAL (50,08). Arcadia 2001 este NTSC în mod implicit, VC 4000 PAL; un cartuș Arcadia cunoscut sugerează regiunea sa.",
+		"setting.lowpass": "Filtru trece-jos",
+		"setting.lowpass.about": "Netzește sunetul cu un filtru trece-jos de ordinul întâi (aproximativ 1,5 kHz). Modelează sunetul unui proiect, așa că este înregistrat într-un film; dezactivați-l pentru muchiile pătrate brute.",
+		"suggest.machine": "Acest cartuș este un program %1, deci mașina a fost setată în consecință.",
+		"slot.game": "Cartuș (.BIN)",
+		"slot.game.help": "Un cartuș brut (.bin, Arcadia 2001 sau VC 4000) sau o casetă Elektor (.tvc, încărcată la propria adresă, până la 12 KB). ROM-ul de monitor Elektor este integrat."
+	}
+}

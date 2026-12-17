@@ -1,0 +1,20 @@
+{
+	"texts": {
+		"common.a_saved_data_file_is_identified": "存檔資料檔案以副檔名辨識,即 .sav。",
+		"error.no_file": "專案中沒有卡匣檔案（.BIN）。",
+		"error.not_read": "無法讀取卡匣「%1」。",
+		"error.too_long": "「%1」大小為 %2 位元組，超過此機器卡匣允許的長度（%3 位元組）。",
+		"error.too_short": "「%1」是空的（%2 位元組）；卡匣檔案（.BIN）包含從 $0000 開始執行的程式。",
+		"error.coinop": "「%1」是街機遊戲 %2 的卡匣快照。此核心不含街機遊戲：Zaccaria 與 Kitronix 機器已排除（見 docs/SCOPE.md）。",
+		"error.bad_format": "「%1」採用此核心不載入的快照格式；請提供原始卡匣（.BIN）。",
+		"setting.machine": "機器",
+		"setting.machine.about": "Arcadia 2001（Signetics 2637 UVI）、VC 4000（Signetics 2636 PVI）或 Elektor TV Games Computer（2636 PVI 加 AY 聲音，磁帶程式）。建立專案時，已知的卡匣或磁帶會提示其對應機器。",
+		"setting.region": "地區",
+		"setting.region.about": "NTSC（每秒 60.19 幅畫面）或 PAL（50.08）。Arcadia 2001 預設為 NTSC，VC 4000 為 PAL；已知的 Arcadia 卡匣會提示其地區。",
+		"setting.lowpass": "低通濾波器",
+		"setting.lowpass.about": "用一階低通濾波器（約 1.5 kHz）柔化聲音。它會影響專案的聲音，因此會被錄影記錄；關閉它可聽到機器原始的方波邊緣。",
+		"suggest.machine": "此卡匣是 %1 程式，因此機器已相應設定。",
+		"slot.game": "卡匣（.BIN）",
+		"slot.game.help": "原始卡匣（.bin，Arcadia 2001 或 VC 4000）或 Elektor 磁帶（.tvc，載入到其自身位址，最大 12 KB）。Elektor 監控 ROM 已內建。"
+	}
+}

@@ -1,0 +1,20 @@
+{
+	"texts": {
+		"common.a_saved_data_file_is_identified": "un fichier de données de sauvegarde est reconnu à son extension, .sav.",
+		"error.no_file": "Aucun fichier de cartouche (.BIN) n'est présent dans le projet.",
+		"error.not_read": "La cartouche '%1' n'a pas pu être lue.",
+		"error.too_long": "'%1' fait %2 octets, plus qu'une cartouche pour cette machine ne peut en faire (%3 octets).",
+		"error.too_short": "'%1' est vide (%2 octets) ; un fichier de cartouche (.BIN) contient le programme qui s'exécute à partir de $0000.",
+		"error.coinop": "'%1' est un instantané de cartouche de jeu d'arcade %2. Ce noyau ne contient pas de jeux d'arcade : les machines Zaccaria et Kitronix sont exclues (voir docs/SCOPE.md).",
+		"error.bad_format": "'%1' est dans un format d'instantané que ce noyau ne charge pas ; fournissez une cartouche brute (.BIN).",
+		"setting.machine": "Machine",
+		"setting.machine.about": "Arcadia 2001 (Signetics 2637 UVI), VC 4000 (Signetics 2636 PVI) ou Elektor TV Games Computer (2636 PVI plus son AY, programmes sur cassette). Une cartouche ou une cassette connue suggère sa machine lors de la création du projet.",
+		"setting.region": "Région",
+		"setting.region.about": "NTSC (60,19 images par seconde) ou PAL (50,08). L'Arcadia 2001 est NTSC par défaut, le VC 4000 PAL ; une cartouche Arcadia connue suggère sa région.",
+		"setting.lowpass": "Filtre passe-bas",
+		"setting.lowpass.about": "Adoucit le son avec un filtre passe-bas du premier ordre (environ 1,5 kHz). Il façonne le son d'un projet, c'est pourquoi un film l'enregistre ; désactivez-le pour retrouver les fronts carrés bruts.",
+		"suggest.machine": "Cette cartouche est un programme %1, la machine a donc été réglée en conséquence.",
+		"slot.game": "Cartouche (.BIN)",
+		"slot.game.help": "Une cartouche brute (.bin, Arcadia 2001 ou VC 4000) ou une cassette Elektor (.tvc, chargée à sa propre adresse, jusqu'à 12 Ko). La ROM moniteur de l'Elektor est intégrée."
+	}
+}

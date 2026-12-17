@@ -1,0 +1,20 @@
+{
+	"texts": {
+		"common.a_saved_data_file_is_identified": "Bir kayıtlı veri dosyası uzantısıyla tanınır: .sav.",
+		"error.no_file": "Projede hiç kartuş dosyası (.BIN) yok.",
+		"error.not_read": "'%1' kartuşu okunamadı.",
+		"error.too_long": "'%1' %2 bayt; bu makinenin kartuşunun olabileceğinden daha uzun (%3 bayt).",
+		"error.too_short": "'%1' boş (%2 bayt); bir kartuş dosyası (.BIN) $0000'da çalışan programı içerir.",
+		"error.coinop": "'%1', %2 arcade makinesi kartuşunun anlık görüntüsüdür. Bu çekirdekte arcade makinesi yoktur: Zaccaria ve Kitronix makineleri hariç tutulmuştur (bkz. docs/SCOPE.md).",
+		"error.bad_format": "'%1', bu çekirdeğin yüklemediği bir anlık görüntü biçiminde; ham bir kartuş (.BIN) sağlayın.",
+		"setting.machine": "Makine",
+		"setting.machine.about": "Arcadia 2001 (Signetics 2637 UVI), VC 4000 (Signetics 2636 PVI) veya Elektor TV Games Computer (2636 PVI artı AY sesi, kaset programları). Bilinen bir kartuş veya kaset, proje oluşturulurken makinesini önerir.",
+		"setting.region": "Bölge",
+		"setting.region.about": "NTSC (saniyede 60,19 görüntü) veya PAL (50,08). Arcadia 2001 varsayılan olarak NTSC, VC 4000 PAL'dir; bilinen bir Arcadia kartuşu bölgesini önerir.",
+		"setting.lowpass": "Alçak geçiren filtre",
+		"setting.lowpass.about": "Sesi birinci dereceden alçak geçiren filtreyle (yaklaşık 1,5 kHz) yumuşatır. Bir projenin sesini şekillendirir, dolayısıyla bir filmde kaydedilir; makinenin ham kare kenarları için kapatın.",
+		"suggest.machine": "Bu kartuş bir %1 programıdır, bu yüzden makine buna göre ayarlandı.",
+		"slot.game": "Kartuş (.BIN)",
+		"slot.game.help": "Ham bir kartuş (.bin, Arcadia 2001 veya VC 4000) ya da bir Elektor kaseti (.tvc, kendi adresine yüklenir, en çok 12 KB). Elektor monitör ROM'u yerleşiktir."
+	}
+}

@@ -1,0 +1,20 @@
+{
+	"texts": {
+		"common.a_saved_data_file_is_identified": "un file di dati salvati si riconosce dall'estensione, .sav.",
+		"error.no_file": "Nel progetto non c'è alcun file di cartuccia (.BIN).",
+		"error.not_read": "Non è stato possibile leggere la cartuccia '%1'.",
+		"error.too_long": "'%1' misura %2 byte, più di quanto possa essere lungo una cartuccia per questa macchina (%3 byte).",
+		"error.too_short": "'%1' è vuoto (%2 byte); un file di cartuccia (.BIN) contiene il programma che viene eseguito da $0000.",
+		"error.coinop": "'%1' è un'istantanea di una cartuccia arcade %2. Questo core non contiene giochi arcade: le macchine Zaccaria e Kitronix sono escluse (vedi docs/SCOPE.md).",
+		"error.bad_format": "'%1' è in un formato di istantanea che questo core non carica; fornisci una cartuccia grezza (.BIN).",
+		"setting.machine": "Macchina",
+		"setting.machine.about": "Arcadia 2001 (Signetics 2637 UVI), VC 4000 (Signetics 2636 PVI) o Elektor TV Games Computer (2636 PVI più suono AY, programmi su cassetta). Una cartuccia o cassetta conosciuta suggerisce la sua macchina alla creazione del progetto.",
+		"setting.region": "Regione",
+		"setting.region.about": "NTSC (60,19 immagini al secondo) o PAL (50,08). L'Arcadia 2001 è NTSC per impostazione predefinita, il VC 4000 PAL; una cartuccia Arcadia conosciuta suggerisce la sua regione.",
+		"setting.lowpass": "Filtro passa-basso",
+		"setting.lowpass.about": "Ammorbidisce il suono con un filtro passa-basso a un polo (circa 1,5 kHz). Dà forma al suono di un progetto, quindi viene registrato in un film; disattivalo per ottenere i fronti quadrati grezzi.",
+		"suggest.machine": "Questa cartuccia è un programma %1, quindi la macchina è stata impostata di conseguenza.",
+		"slot.game": "Cartuccia (.BIN)",
+		"slot.game.help": "Una cartuccia grezza (.bin, Arcadia 2001 o VC 4000) o una cassetta Elektor (.tvc, caricata al proprio indirizzo, fino a 12 KB). La ROM di monitor dell'Elektor è incorporata."
+	}
+}

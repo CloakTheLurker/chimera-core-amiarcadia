@@ -1,0 +1,20 @@
+{
+	"texts": {
+		"common.a_saved_data_file_is_identified": "plik zapisanych danych rozpoznaje się po rozszerzeniu .sav.",
+		"error.no_file": "W projekcie nie ma pliku kartridża (.BIN).",
+		"error.not_read": "Nie udało się odczytać kartridża '%1'.",
+		"error.too_long": "'%1' ma %2 bajtów, więcej, niż może mieć kartridż dla tej maszyny (%3 bajtów).",
+		"error.too_short": "'%1' jest pusty (%2 bajtów); plik kartridża (.BIN) zawiera program uruchamiany od $0000.",
+		"error.coinop": "'%1' to zrzut kartridża automatu %2. Ten rdzeń nie zawiera automatów: maszyny Zaccaria i Kitronix są wykluczone (zob. docs/SCOPE.md).",
+		"error.bad_format": "'%1' jest w formacie zrzutu, którego ten rdzeń nie wczytuje; dostarcz surowy kartridż (.BIN).",
+		"setting.machine": "Maszyna",
+		"setting.machine.about": "Arcadia 2001 (Signetics 2637 UVI), VC 4000 (Signetics 2636 PVI) lub Elektor TV Games Computer (2636 PVI plus dźwięk AY, programy na taśmie). Znany kartridż lub taśma podpowiada swoją maszynę przy tworzeniu projektu.",
+		"setting.region": "Region",
+		"setting.region.about": "NTSC (60,19 obrazów na sekundę) lub PAL (50,08). Arcadia 2001 domyślnie jest NTSC, VC 4000 PAL; znany kartridż Arcadii podpowiada swój region.",
+		"setting.lowpass": "Filtr dolnoprzepustowy",
+		"setting.lowpass.about": "Złagadza dźwięk filtrem dolnoprzepustowym pierwszego rzędu (około 1,5 kHz). Kształtuje dźwięk projektu, więc jest zapisywany w filmie; wyłącz go, aby usłyszeć surowe prostokątne zbocza.",
+		"suggest.machine": "Ten kartridż to program %1, więc maszyna została ustawiona odpowiednio.",
+		"slot.game": "Kartridż (.BIN)",
+		"slot.game.help": "Surowy kartridż (.bin, Arcadia 2001 lub VC 4000) lub taśma Elektor (.tvc, wczytywana pod własny adres, do 12 KB). ROM monitora Elektor jest wbudowany."
+	}
+}

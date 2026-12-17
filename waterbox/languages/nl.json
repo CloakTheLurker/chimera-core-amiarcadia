@@ -1,0 +1,20 @@
+{
+	"texts": {
+		"common.a_saved_data_file_is_identified": "een bestand met opgeslagen gegevens wordt herkend aan zijn extensie, .sav.",
+		"error.no_file": "Er is geen cartridgebestand (.BIN) in het project.",
+		"error.not_read": "De cartridge '%1' kon niet worden gelezen.",
+		"error.too_long": "'%1' is %2 bytes, langer dan een cartridge voor deze machine kan zijn (%3 bytes).",
+		"error.too_short": "'%1' is leeg (%2 bytes); een cartridgebestand (.BIN) bevat het programma dat bij $0000 draait.",
+		"error.coinop": "'%1' is een snapshot van een arcade-cartridge van %2. Deze core heeft geen arcadespellen: de machines Zaccaria en Kitronix zijn uitgesloten (zie docs/SCOPE.md).",
+		"error.bad_format": "'%1' is in een snapshot-formaat dat deze core niet laadt; lever een ruwe cartridge (.BIN).",
+		"setting.machine": "Machine",
+		"setting.machine.about": "Arcadia 2001 (Signetics 2637 UVI), VC 4000 (Signetics 2636 PVI) of Elektor TV Games Computer (2636 PVI plus AY-geluid, cassetteprogramma's). Een bekende cartridge of cassette stelt zijn machine voor wanneer het project wordt gemaakt.",
+		"setting.region": "Regio",
+		"setting.region.about": "NTSC (60,19 beelden per seconde) of PAL (50,08). De Arcadia 2001 is standaard NTSC, de VC 4000 PAL; een bekende Arcadia-cartridge stelt zijn regio voor.",
+		"setting.lowpass": "Laagdoorlaatfilter",
+		"setting.lowpass.about": "Verzacht het geluid met een laagdoorlaatfilter van de eerste orde (ongeveer 1,5 kHz). Het vormt het geluid van een project, dus een film neemt het op; zet het uit voor de ruwe blokgolfflanken.",
+		"suggest.machine": "Deze cartridge is een %1-programma, dus de machine is erop ingesteld.",
+		"slot.game": "Cartridge (.BIN)",
+		"slot.game.help": "Een ruwe cartridge (.bin, Arcadia 2001 of VC 4000) of een Elektor-cassette (.tvc, geladen op zijn eigen adres, tot 12 KB). De monitor-ROM van de Elektor is ingebouwd."
+	}
+}

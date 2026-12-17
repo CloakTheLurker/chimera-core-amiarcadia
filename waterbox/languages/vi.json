@@ -1,0 +1,20 @@
+{
+	"texts": {
+		"common.a_saved_data_file_is_identified": "một tệp dữ liệu lưu được nhận biết qua phần mở rộng của nó, .sav.",
+		"error.no_file": "Không có tệp băng trò chơi (.BIN) nào trong dự án.",
+		"error.not_read": "Không thể đọc băng trò chơi '%1'.",
+		"error.too_long": "'%1' có %2 byte, dài hơn mức băng trò chơi của máy này có thể có (%3 byte).",
+		"error.too_short": "'%1' trống (%2 byte); tệp băng trò chơi (.BIN) chứa chương trình chạy từ $0000.",
+		"error.coinop": "'%1' là ảnh chụp băng của máy arcade %2. Core này không có máy arcade: các máy Zaccaria và Kitronix bị loại trừ (xem docs/SCOPE.md).",
+		"error.bad_format": "'%1' ở định dạng ảnh chụp mà core này không nạp; hãy cung cấp băng trò chơi thô (.BIN).",
+		"setting.machine": "Máy",
+		"setting.machine.about": "Arcadia 2001 (Signetics 2637 UVI), VC 4000 (Signetics 2636 PVI) hoặc Elektor TV Games Computer (2636 PVI cùng âm thanh AY, chương trình trên băng cassette). Một băng trò chơi hoặc băng cassette đã biết sẽ gợi ý máy của nó khi tạo dự án.",
+		"setting.region": "Vùng",
+		"setting.region.about": "NTSC (60,19 hình mỗi giây) hoặc PAL (50,08). Arcadia 2001 mặc định là NTSC, VC 4000 là PAL; một băng Arcadia đã biết sẽ gợi ý vùng của nó.",
+		"setting.lowpass": "Bộ lọc thông thấp",
+		"setting.lowpass.about": "Làm dịu âm thanh bằng bộ lọc thông thấp một cực (khoảng 1,5 kHz). Nó định hình âm thanh của dự án nên phim có ghi lại; hãy tắt nó để nghe các cạnh vuông thô.",
+		"suggest.machine": "Băng này là chương trình %1, nên máy đã được đặt cho khớp.",
+		"slot.game": "Băng trò chơi (.BIN)",
+		"slot.game.help": "Băng trò chơi thô (.bin, Arcadia 2001 hoặc VC 4000) hoặc băng cassette Elektor (.tvc, nạp tại địa chỉ riêng của nó, tối đa 12 KB). ROM màn hình của Elektor được tích hợp sẵn."
+	}
+}

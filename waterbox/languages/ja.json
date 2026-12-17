@@ -1,0 +1,20 @@
+{
+	"texts": {
+		"common.a_saved_data_file_is_identified": "セーブデータのファイルは、拡張子 .sav で識別されます。",
+		"error.no_file": "プロジェクトにカートリッジファイル（.BIN）がありません。",
+		"error.not_read": "カートリッジ「%1」を読み込めませんでした。",
+		"error.too_long": "「%1」は%2バイトで、このマシンのカートリッジとして許容される長さ（%3バイト）を超えています。",
+		"error.too_short": "「%1」は空です（%2バイト）。カートリッジファイル（.BIN）には、$0000から実行されるプログラムを格納します。",
+		"error.coinop": "「%1」はアーケードゲーム %2 のカートリッジスナップショットです。このコアにはアーケードゲームはありません。Zaccaria と Kitronix のマシンは除外されています（docs/SCOPE.md を参照）。",
+		"error.bad_format": "「%1」はこのコアが読み込まないスナップショット形式です。生のカートリッジ（.BIN）を指定してください。",
+		"setting.machine": "マシン",
+		"setting.machine.about": "Arcadia 2001（Signetics 2637 UVI）、VC 4000（Signetics 2636 PVI）、または Elektor TV Games Computer（2636 PVI と AY サウンド、カセットプログラム）。既知のカートリッジまたはカセットは、プロジェクト作成時にそのマシンを提案します。",
+		"setting.region": "地域",
+		"setting.region.about": "NTSC（毎秒 60.19 枚）または PAL（50.08）。Arcadia 2001 は既定で NTSC、VC 4000 は PAL です。既知の Arcadia カートリッジはその地域を提案します。",
+		"setting.lowpass": "ローパスフィルター",
+		"setting.lowpass.about": "一次のローパスフィルター（約 1.5 kHz）で音を柔らかくします。プロジェクトの音を形作るため、ムービーにも記録されます。マシンの生の方形エッジを聞くにはオフにしてください。",
+		"suggest.machine": "このカートリッジは %1 のプログラムなので、マシンが一致するように設定されました。",
+		"slot.game": "カートリッジ（.BIN）",
+		"slot.game.help": "生のカートリッジ（.bin、Arcadia 2001 または VC 4000）または Elektor のカセット（.tvc、独自のアドレスに読み込まれ、最大 12 KB）。Elektor のモニター ROM は内蔵です。"
+	}
+}

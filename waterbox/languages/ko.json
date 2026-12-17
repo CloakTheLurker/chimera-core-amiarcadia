@@ -1,0 +1,20 @@
+{
+	"texts": {
+		"common.a_saved_data_file_is_identified": "저장 데이터 파일은 확장자 .sav로 알아봅니다.",
+		"error.no_file": "프로젝트에 카트리지 파일(.BIN)이 없습니다.",
+		"error.not_read": "카트리지 '%1'을(를) 읽을 수 없습니다.",
+		"error.too_long": "'%1'의 크기는 %2바이트로, 이 기기의 카트리지가 가질 수 있는 최대 크기(%3바이트)를 초과합니다.",
+		"error.too_short": "'%1'이(가) 비어 있습니다(%2바이트). 카트리지 파일(.BIN)에는 $0000에서 실행되는 프로그램이 들어 있습니다.",
+		"error.coinop": "'%1'은(는) %2 아케이드 게임의 카트리지 스냅숏입니다. 이 코어에는 아케이드 게임이 없습니다. Zaccaria와 Kitronix 기기는 제외되었습니다(docs/SCOPE.md 참조).",
+		"error.bad_format": "'%1'은(는) 이 코어가 불러오지 않는 스냅숏 형식입니다. 원시 카트리지(.BIN)를 제공하세요.",
+		"setting.machine": "기기",
+		"setting.machine.about": "Arcadia 2001(Signetics 2637 UVI), VC 4000(Signetics 2636 PVI) 또는 Elektor TV Games Computer(2636 PVI과 AY 사운드, 카세트 프로그램). 알려진 카트리지나 카세트는 프로젝트를 만들 때 해당 기기를 제안합니다.",
+		"setting.region": "지역",
+		"setting.region.about": "NTSC(초당 60.19개 화면) 또는 PAL(50.08). Arcadia 2001은 기본적으로 NTSC이고 VC 4000은 PAL입니다. 알려진 Arcadia 카트리지는 해당 지역을 제안합니다.",
+		"setting.lowpass": "저역 통과 필터",
+		"setting.lowpass.about": "1차 저역 통과 필터(약 1.5 kHz)로 소리를 부드럽게 합니다. 프로젝트의 소리를 형성하므로 무비에도 기록됩니다. 기기의 원시 구형 에지를 들으려면 끄세요.",
+		"suggest.machine": "이 카트리지는 %1 프로그램이므로 기기가 일치하도록 설정되었습니다.",
+		"slot.game": "카트리지(.BIN)",
+		"slot.game.help": "원시 카트리지(.bin, Arcadia 2001 또는 VC 4000) 또는 Elektor 카세트(.tvc, 자체 주소에 로드, 최대 12 KB). Elektor 모니터 ROM은 내장되어 있습니다."
+	}
+}

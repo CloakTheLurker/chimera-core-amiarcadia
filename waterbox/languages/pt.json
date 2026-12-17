@@ -1,0 +1,20 @@
+{
+	"texts": {
+		"common.a_saved_data_file_is_identified": "um arquivo de dados salvos é identificado pela sua extensão, .sav.",
+		"error.no_file": "Não há nenhum arquivo de cartucho (.BIN) no projeto.",
+		"error.not_read": "Não foi possível ler o cartucho '%1'.",
+		"error.too_long": "'%1' tem %2 bytes, mais do que um cartucho para esta máquina pode ter (%3 bytes).",
+		"error.too_short": "'%1' está vazio (%2 bytes); um arquivo de cartucho (.BIN) contém o programa que é executado a partir de $0000.",
+		"error.coinop": "'%1' é um snapshot de um cartucho de fliperama %2. Este núcleo não tem fliperamas: as máquinas Zaccaria e Kitronix estão excluídas (veja docs/SCOPE.md).",
+		"error.bad_format": "'%1' está em um formato de snapshot que este núcleo não carrega; forneça um cartucho bruto (.BIN).",
+		"setting.machine": "Máquina",
+		"setting.machine.about": "Arcadia 2001 (Signetics 2637 UVI), VC 4000 (Signetics 2636 PVI) ou Elektor TV Games Computer (2636 PVI mais som AY, programas em cassete). Um cartucho ou cassete conhecido sugere sua máquina quando o projeto é criado.",
+		"setting.region": "Região",
+		"setting.region.about": "NTSC (60,19 imagens por segundo) ou PAL (50,08). O Arcadia 2001 é NTSC por padrão, o VC 4000 PAL; um cartucho Arcadia conhecido sugere sua região.",
+		"setting.lowpass": "Filtro passa-baixa",
+		"setting.lowpass.about": "Suaviza o som com um filtro passa-baixa de um polo (cerca de 1,5 kHz). Ele molda o som de um projeto, por isso é gravado em um filme; desative-o para ouvir as bordas quadradas puras.",
+		"suggest.machine": "Este cartucho é um programa %1, então a máquina foi definida para corresponder.",
+		"slot.game": "Cartucho (.BIN)",
+		"slot.game.help": "Um cartucho bruto (.bin, Arcadia 2001 ou VC 4000) ou um cassete Elektor (.tvc, carregado em seu próprio endereço, até 12 KB). A ROM de monitor do Elektor é integrada."
+	}
+}

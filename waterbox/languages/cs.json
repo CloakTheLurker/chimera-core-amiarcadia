@@ -1,0 +1,20 @@
+{
+	"texts": {
+		"common.a_saved_data_file_is_identified": "Soubor uložených dat se pozná podle přípony .sav.",
+		"error.no_file": "V projektu není žádný soubor kazety (.BIN).",
+		"error.not_read": "Kazetu „%1“ se nepodařilo přečíst.",
+		"error.too_long": "'%1' má %2 bajtů, což je více, než může mít kazeta tohoto stroje (%3 bajtů).",
+		"error.too_short": "'%1' je prázdný (%2 bajtů); soubor kazety (.BIN) obsahuje program, který běží od $0000.",
+		"error.coinop": "'%1' je snímek kazety mincovního automatu %2. Toto jádro neobsahuje mincovní automaty: stroje Zaccaria a Kitronix jsou vyřazeny (viz docs/SCOPE.md).",
+		"error.bad_format": "'%1' je ve formátu snímku, který toto jádro nenačítá; poskytněte surovou kazetu (.BIN).",
+		"setting.machine": "Stroj",
+		"setting.machine.about": "Arcadia 2001 (Signetics 2637 UVI), VC 4000 (Signetics 2636 PVI) nebo Elektor TV Games Computer (2636 PVI plus zvuk AY, programy na kazetách). Známá kazeta nebo kazetová nahrávka při vytvoření projektu navrhne svůj stroj.",
+		"setting.region": "Oblast",
+		"setting.region.about": "NTSC (60,19 obrázků za sekundu) nebo PAL (50,08). Arcadia 2001 je ve výchozím nastavení NTSC, VC 4000 PAL; známá kazeta Arcadie navrhne svou oblast.",
+		"setting.lowpass": "Dolní propust",
+		"setting.lowpass.about": "Zjemňuje zvuk dolní propustí prvního řádu (asi 1,5 kHz). Utváří zvuk projektu, takže ho nahrává film; vypněte ji pro surové čtvercové hrany.",
+		"suggest.machine": "Tato kazeta je program %1, proto byl stroj nastaven na odpovídající hodnotu.",
+		"slot.game": "Kazeta (.BIN)",
+		"slot.game.help": "Surová kazeta (.bin, Arcadia 2001 nebo VC 4000) nebo kazeta Elektor (.tvc, načtená na vlastní adresu, až 12 KB). Monitorovací ROM Elektor je vestavěná."
+	}
+}

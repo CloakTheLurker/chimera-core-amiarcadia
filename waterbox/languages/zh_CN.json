@@ -1,0 +1,20 @@
+{
+	"texts": {
+		"common.a_saved_data_file_is_identified": "存档数据文件通过其扩展名 .sav 识别。",
+		"error.no_file": "项目中没有卡带文件（.BIN）。",
+		"error.not_read": "无法读取卡带“%1”。",
+		"error.too_long": "“%1”大小为 %2 字节，超过了此机器卡带允许的长度（%3 字节）。",
+		"error.too_short": "“%1”为空（%2 字节）；卡带文件（.BIN）包含从 $0000 开始运行的程序。",
+		"error.coinop": "“%1”是街机游戏 %2 的卡带快照。此核心不含街机游戏：Zaccaria 和 Kitronix 机器已排除（见 docs/SCOPE.md）。",
+		"error.bad_format": "“%1”采用此核心不加载的快照格式；请提供原始卡带（.BIN）。",
+		"setting.machine": "机器",
+		"setting.machine.about": "Arcadia 2001（Signetics 2637 UVI）、VC 4000（Signetics 2636 PVI）或 Elektor TV Games Computer（2636 PVI 加 AY 声音，磁带程序）。创建项目时，已知的卡带或磁带会提示其对应机器。",
+		"setting.region": "地区",
+		"setting.region.about": "NTSC（每秒 60.19 幅图像）或 PAL（50.08）。Arcadia 2001 默认为 NTSC，VC 4000 为 PAL；已知的 Arcadia 卡带会提示其地区。",
+		"setting.lowpass": "低通滤波器",
+		"setting.lowpass.about": "用一阶低通滤波器（约 1.5 kHz）柔化声音。它会影响项目的声音，因此会被录像记录；关闭它可听到机器原始的方波边沿。",
+		"suggest.machine": "此卡带是 %1 程序，因此机器已相应设置。",
+		"slot.game": "卡带（.BIN）",
+		"slot.game.help": "原始卡带（.bin，Arcadia 2001 或 VC 4000）或 Elektor 磁带（.tvc，加载到其自身地址，最大 12 KB）。Elektor 监控 ROM 已内置。"
+	}
+}

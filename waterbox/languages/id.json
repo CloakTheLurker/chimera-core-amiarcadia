@@ -1,0 +1,20 @@
+{
+	"texts": {
+		"common.a_saved_data_file_is_identified": "file data tersimpan dikenali dari ekstensinya, .sav.",
+		"error.no_file": "Tidak ada berkas kartrid (.BIN) di proyek.",
+		"error.not_read": "Kartrid '%1' tidak dapat dibaca.",
+		"error.too_long": "'%1' berukuran %2 byte, lebih panjang daripada kartrid untuk mesin ini (%3 byte).",
+		"error.too_short": "'%1' kosong (%2 byte); berkas kartrid (.BIN) berisi program yang berjalan di $0000.",
+		"error.coinop": "'%1' adalah snapshot kartrid mesin arcade %2. Core ini tidak memiliki mesin arcade: mesin Zaccaria dan Kitronix dikecualikan (lihat docs/SCOPE.md).",
+		"error.bad_format": "'%1' berformat snapshot yang tidak dimuat core ini; berikan kartrid mentah (.BIN).",
+		"setting.machine": "Mesin",
+		"setting.machine.about": "Arcadia 2001 (Signetics 2637 UVI), VC 4000 (Signetics 2636 PVI), atau Elektor TV Games Computer (2636 PVI plus suara AY, program kaset). Kartrid atau kaset yang dikenal menyarankan mesinnya saat proyek dibuat.",
+		"setting.region": "Wilayah",
+		"setting.region.about": "NTSC (60,19 gambar per detik) atau PAL (50,08). Arcadia 2001 secara bawaan NTSC, VC 4000 PAL; kartrid Arcadia yang dikenal menyarankan wilayahnya.",
+		"setting.lowpass": "Filter lolos-rendah",
+		"setting.lowpass.about": "Melembutkan suara dengan filter lolos-rendah satu kutub (sekitar 1,5 kHz). Ini membentuk suara proyek, sehingga film merekamnya; matikan untuk tepi persegi mentah.",
+		"suggest.machine": "Kartrid ini adalah program %1, jadi mesin telah disetel agar cocok.",
+		"slot.game": "Kartrid (.BIN)",
+		"slot.game.help": "Kartrid mentah (.bin, Arcadia 2001 atau VC 4000) atau kaset Elektor (.tvc, dimuat di alamatnya sendiri, hingga 12 KB). ROM monitor Elektor sudah tertanam."
+	}
+}
