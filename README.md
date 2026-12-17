@@ -2,10 +2,11 @@
 
 AmiArcadia: James Jacobs' WinArcadia/DroidArcadia engine as a Chimera
 core: the Signetics 2650 machines it emulates, minus the coin-ops.
-Built and gated: with the local cartridges in `tests/games-local/`
-the gate ends 68 passed, 0 failed, 1 skipped (the key-name check
-needs a `key_codes.inc` CSX does not carry; without local cartridges
-the game legs skip too). Read docs/SCOPE.md for the scope and
+Built and gated: with the local cartridges and cassettes in `tests/games-local/`
+the gate ends 78 passed, 0 failed, 2 skipped (the key-name check needs
+a `key_codes.inc` CSX does not carry; CargoShip is a static picture
+program that draws once and halts, and is skipped by name; without
+local games the game legs skip too). Read docs/SCOPE.md for the scope and
 verified hardware facts, docs/BUILDING.md for building, and
 AGENTS.md for the rules and the decisions already taken.
 

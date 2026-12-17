@@ -726,6 +726,17 @@ int da_load_machine(int whichmachine, int whichmemmap, int whichregion, const un
 	else
 		interton_setmemmap();
 
+	/* per-title cpl (upstream configure): a known game's own cpl, else
+	 * Elektor's 227 over the 226 elektor_setmemmap just set; an unknown
+	 * Elektor cassette keeps 226. */
+	if (whichgame >= 0)
+	{
+		if (known[whichgame].cpl)
+			set_cpl((int)known[whichgame].cpl);
+		else if (machine == ELEKTOR)
+			set_cpl(227);
+	}
+
 	if (machine == ELEKTOR)
 	{
 		/* TVC cassette image through upstream's own placement: header

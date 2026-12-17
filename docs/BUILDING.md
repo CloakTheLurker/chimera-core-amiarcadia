@@ -106,13 +106,16 @@ polling SENSE, count VC 4000 and Elektor interrupts, and echo
 keypad, paddle and collision reads into a results block;
 `tests/results.py` reads it.
 
-As built and gated: with the local cartridges in
-`tests/games-local/` (ignored by git) the gate ends **68 passed,
-0 failed, 1 skipped** (the key-name check needs a `key_codes.inc`
-CSX does not carry). Without local cartridges in
+As built and gated: with the local games in `tests/games-local/`
+(ignored by git) the gate ends **78 passed, 0 failed, 2 skipped**
+(the key-name check needs a `key_codes.inc` CSX does not carry;
+CargoShip.tvc is a static picture program, skipped by name because it
+draws once and halts). Without local games in
 `tests/games-local/arc/`, `tests/games-local/vc/` or
 `tests/games-local/elektor/` (`.tvc`), the game legs skip too
-(2,000 frames each through both runners). The gate's engine legs
+(2,000 frames each through both runners; a game passes with at least
+five different pictures or five different sound digests in its 20
+reports). The gate's engine legs
 play the test program in Chimera's own headless runner and compare
 its RAM with the sandbox runner's, including live input polls. Several legs failed
 during development on real bugs (button layout, paddle register,

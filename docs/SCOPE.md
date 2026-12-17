@@ -342,13 +342,16 @@ approximates it. Pitch 0 is voiced as pitch 1; a noise voice
 with pitch 0 stays silent. The gate's sound leg pokes the AY
 amplitude silent mid-run and checks the mix changes.
 
-Timing is cpl=226 (upstream's Elektor setting: with 227 the
-bottom-left BIOS digits are not always visible), so an
-Elektor frame runs a touch short of the nominal PAL 17,706
-cycles - about 17,646 on the test program, program-dependent
-through the cpl phase effect, with about 652.09 audio samples
-a frame against the nominal 654. The gate pins the measured
-counts rather than the derived rational.
+Timing follows upstream's per-title `cpl`: the Elektor default is 226
+(set by `elektor_setmemmap`; with 227 the bottom-left BIOS digits are
+not always visible), a known title's `games.h` entry overrides it
+(Lotto 226, Hanoi 223), and a known Elektor title whose stored cpl is
+0 gets 227 as upstream `configure` does (CargoShip). An Elektor frame
+therefore runs a touch short of the nominal PAL 17,706 cycles - about
+17,646 on the test program (unknown CRC, default 226), program-dependent
+through the cpl phase effect, with about 652.09 audio samples a frame
+against the nominal 654. The gate pins the measured counts rather than
+the derived rational.
 
 ### Input and lag
 
@@ -591,10 +594,10 @@ drawn.
   boot to their expected pictures and frame counts under
   ARC2001-NTSC, ARC2001-PAL, VC4000-PAL and ELEKTOR-PAL; frame
   cycle counts assert the frozen rationals (14,868/14,869
-  Bresenham NTSC, 17,706 PAL), with Elektor's cpl=226 raster
-  measured around 17,646 and pinned by the gate; lag counts 0
-  when the program polls SENSE and reads its keypad every frame;
-  a COS-headed image naming a Zaccaria memmap and one naming a
+  Bresenham NTSC, 17,706 PAL), with the Elektor test program's default
+  cpl=226 raster measured around 17,646 and pinned by the gate; lag
+  counts 0 when the program polls SENSE and reads its keypad every
+  frame; a COS-headed image naming a Zaccaria memmap and one naming a
   Malzak memmap are refused by name; an oversize ROM, a raw `.bin`
   on the Elektor machine and an over-long TVC cassette are refused.
 - Frontend test in real Chimera: project with the test program,
@@ -602,9 +605,15 @@ drawn.
   advance; `engine:turbo-states` check; PAL project reports
   the exact 3,546,895/70,824 vsync from the export.
 - Games of yours (`tests/games-local/`, ignored by git): a
-  spread of Arcadia and VC 4000 cartridges and, when supplied,
-  Elektor `.tvc` cassettes run 2,000 frames through both runners
-  to the same hash. A skip is not a pass.
+  spread of Arcadia and VC 4000 cartridges and Elektor `.tvc`
+  cassettes run 2,000 frames through both runners to the same hash;
+  a game passes when its 20 reports hold at least five different
+  pictures or five different sound digests (music programs such as
+  FurElise have a fixed title but changing sound). Elektor runs get
+  extra key presses (Clear, Key7, Enter and Start) so keyboard-driven
+  titles such as Lotto and Hanoi advance. Static `CargoShip.tvc`
+  draws one picture and halts with no input or sound, and SKIPs by
+  name like the static console cartridges. A skip is not a pass.
 - Break the test on purpose once per leg (swapped paddle bits,
   wrong sprite offset, SENSE inverted, coin-op refusal removed)
   and see the gate fail before trusting it.
@@ -754,13 +763,14 @@ build, item 2).
 
 Route B was taken on the owner's instruction. The package builds
 (native reference + miniBox guest, `check-wbx` clean) and, with the
-local cartridges in `tests/games-local/` (ignored by git: 9 Arcadia
-and 11 VC 4000), the gate ends **68 passed, 0 failed, 1 skipped**
-(the key-name check needs a `key_codes.inc` CSX does not carry;
-without local cartridges the 20 game legs skip too). The package
-carries the 26 language tables. The engine legs play the test
-program in Chimera's own headless runner against the real produced
-package.
+local games in `tests/games-local/` (ignored by git: 9 Arcadia and
+11 VC 4000 cartridges and 11 Elektor cassettes), the gate ends
+**78 passed, 0 failed, 2 skipped** (the key-name check needs a
+`key_codes.inc` CSX does not carry; CargoShip.tvc is a static picture
+program skipped by name; without local games the game legs skip too).
+The package carries the 26 language tables. The engine legs play the
+test program in Chimera's own headless runner against the real
+produced package.
 
 Deviations from the frame model above, taken during the build and
 recorded in AGENTS.md: the frame runner is upstream's
@@ -772,18 +782,20 @@ end, and patch 0004 restores the colltable writes DroidArcadia
 dropped. The Elektor TV Games Computer ships as the third
 machine (TVC cassettes, Philips and hobby-module BIOS
 variants, AY-3-8910 pair as integer square waves, 128x200
-picture, the $0903 interrupt contract); its cpl=226 raster
+picture, the $0903 interrupt contract); its default cpl=226 raster
 runs about 17,646 cycles a frame against the nominal PAL
-17,706, program-dependently, and the gate pins the measured
-sound count rather than the derived rational. The trace
+17,706, program-dependently (known titles use their games.h cpl),
+and the gate pins the measured sound count rather than the derived
+rational. The trace
 logger and memory watches shipped with it, on the CPU's
 fetch/read/write hooks. Known limits beyond the scope's list: the VC 4000
 explosion effect is shaped noise while held, not upstream's
 sampled burst; the Kaboom pitch-0 click is not played; Escape and
-Robot Killer keep their undithered colours; the 20 local cartridges
-in tests/games-local/ were run, but no real Elektor cassette was run
-(no cassettes on hand) and upstream's third-party WinArcadia images
-are removed (see extern/UPSTREAM.md).
+Robot Killer keep their undithered colours; the local cartridges
+and Elektor cassettes in tests/games-local/ were run (the 10
+playable Elektor cassettes through the gate, CargoShip verified
+static and skipped by name), and upstream's third-party WinArcadia
+images are removed (see extern/UPSTREAM.md).
 
 ## Effort estimate
 

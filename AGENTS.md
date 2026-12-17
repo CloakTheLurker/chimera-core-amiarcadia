@@ -130,7 +130,11 @@ once and seen to fail.
   and hobby-module BIOS variants, AY-3-8910 pair as integer
   square waves (envelope bit reads full, pitch 0 voices pitch 1,
   silent noise at pitch 0), 128x200 picture, the $0903
-  interrupt contract, cpl=226 measured rates pinned in the gate.
+  interrupt contract. Timing applies upstream's per-title cpl:
+  default 226 for an unknown Elektor cassette (the test program's
+  measured rate pinned in the gate), a known title's games.h cpl
+  (e.g. Hanoi 223), and 227 for a known Elektor title whose cpl
+  field is 0.
 
 ## What is the owner's to decide
 

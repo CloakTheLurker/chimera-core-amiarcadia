@@ -2,3 +2,4 @@ build/
 waterbox/bin/
 tests/games-local/arc/
 tests/games-local/vc/
+tests/games-local/elektor/

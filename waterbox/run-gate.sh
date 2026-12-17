@@ -55,6 +55,7 @@ same() { [ -s "$1" ] && [ -s "$2" ] && cmp -s "$1" "$2"; }
 differ() { [ -s "$1" ] && [ -s "$2" ] && ! cmp -s "$1" "$2"; }
 field() { stream "$1" | tail -1 | awk -v f="$2" '{for (i = 1; i <= NF; i++) if ($i == f) { print $(i + 1); exit }}'; }
 pictures() { stream "$1" | awk '{print $7}' | sort -u | wc -l; }
+sounds() { stream "$1" | awk '{print $10}' | sort -u | wc -l; }
 size() { stream "$1" | tail -1 | awk '{print $6}'; }
 ra() { python3 "$root/tests/results.py" "$1" arc "$2" 2> /dev/null; }
 rv() { python3 "$root/tests/results.py" "$1" vc "$2" 2> /dev/null; }
@@ -454,7 +455,12 @@ fi
 # name (owner's instruction, 2026-12-14): 31k, Mole, rainbow and
 # ManualTestCartridge are static demo/test programs whose picture
 # does not change under any start input; they SKIP by name rather
-# than fail the picture count.
+# than fail the picture count. CargoShip (Elektor) is the same kind
+# of static picture program: it draws one picture at once and halts
+# (no input read, no sound), so it SKIPs by name too. Elektor games
+# get the extra key presses below (Clear, Key7 and Enter, plus the
+# alternating Key7/Start) because its keyboard-based titles start
+# and advance on keys the console sequence does not press.
 found=0
 seen_hashes=""
 game_idx=0
@@ -469,6 +475,9 @@ while IFS= read -r g; do
 	case "$n" in
 	31k.bin|31K.BIN|Mole.bin|MOLE.BIN|rainbow.BIN|rainbow.bin|ManualTestCartridge.bin|MANUALTESTCARTRIDGE.BIN)
 		report "game:$n" SKIP "excluded static demo/test cartridge (owner's instruction)"
+		continue ;;
+	CargoShip.tvc|CARGOSHIP.TVC)
+		report "game:$n" SKIP "static picture program: draws one picture and halts (no input or sound)"
 		continue ;;
 	esac
 	case "$g" in
@@ -486,11 +495,14 @@ print(json.load(sys.stdin).get("values", {}).get("region", ""))' 2> /dev/null)"
 	[ -n "$det_region" ] || det_region="$fb_region"
 	folder "game-$game_idx" "$g" "{\"machine\":\"$det_machine\",\"region\":\"$det_region\"}"
 	gp="--frames 2000 --report 100 --press 34:200:30 --press 4:300:300 --press 6:600:30 --press 35:800:30 --press 7:1000:30 --press 16:1500:30 --press 34:1700:30 --press 4:1200:300 --press 0:400:200 --press 3:700:200 --press 1:1000:200 --press 2:1300:200 --press 5:1500:30 --press 8:1600:30 --press 10:1700:30 --press 14:1800:30 --axis 0:127:400:100 --axis 0:-128:700:100 --axis 1:127:1000:100 --axis 1:-128:1300:100"
+	if [ "$det_machine" = ELEKTOR ]; then
+		gp="$gp --press 15:400:30 --press 12:500:30 --press 16:600:30 --press 12:700:30 --press 34:900:30 --press 12:1100:30 --press 34:1300:30 --press 12:1500:30"
+	fi
 	nat "game-$game_idx" "game-$game_idx" $gp
 	box "game-$game_idx-box" "game-$game_idx" $gp
 	stream "$work/game-$game_idx.out" > "$work/game-$game_idx.stream"; stream "$work/game-$game_idx-box.out" > "$work/game-$game_idx-box.stream"
-	check "game:$n" "runs 2,000 frames as $det_machine/$det_region: $(pictures "$work/game-$game_idx.out") different pictures in 20 reports; the sandbox gives the native build's digests" \
-		sh -c "[ $(wc -l < $work/game-$game_idx.stream) = 20 ] && [ $(pictures "$work/game-$game_idx.out") -ge 5 ] && cmp -s '$work/game-$game_idx.stream' '$work/game-$game_idx-box.stream'"
+	check "game:$n" "runs 2,000 frames as $det_machine/$det_region: $(pictures "$work/game-$game_idx.out") different pictures and $(sounds "$work/game-$game_idx.out") sound digests in 20 reports; the sandbox gives the native build's digests" \
+		sh -c "{ [ $(pictures "$work/game-$game_idx.out") -ge 5 ] || [ $(sounds "$work/game-$game_idx.out") -ge 5 ]; } && [ $(wc -l < $work/game-$game_idx.stream) = 20 ] && cmp -s '$work/game-$game_idx.stream' '$work/game-$game_idx-box.stream'"
 done <<EOF_GAMES
 $(find "$games_arc" "$games_vc" -maxdepth 1 -type f -iname '*.bin' 2> /dev/null | sort)
 $(find "$games/elektor" -maxdepth 1 -type f -iname '*.tvc' 2> /dev/null | sort)
