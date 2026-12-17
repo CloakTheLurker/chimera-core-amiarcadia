@@ -13,10 +13,13 @@ docs/BUILDING.md (build) before changing how the core works.
 ## Layout
 
 - `extern/amiarcadia` - the pinned fork submodule. Only
-  `DroidArcadia/app/src/main/cpp/{2650,arcadia,pvi,interton}.c` (and
-  their headers) compile. Never edited in place except to regenerate
-  `patches/`: `waterbox/make-patches.sh` writes the series,
-  `waterbox/apply-patches.sh` must say "already applied" after.
+  `DroidArcadia/app/src/main/cpp/{2650,arcadia,pvi,interton,elektor}.c`
+  (and their headers) compile. Never edited in place except to
+  regenerate `patches/`: `waterbox/make-patches.sh` writes the
+  series, `waterbox/apply-patches.sh` must say "already applied"
+  after. Upstream's third-party WinArcadia images that would
+  violate copyright are deleted from the working tree (not a
+  patch; see extern/UPSTREAM.md).
 - `waterbox/platform.c` - the platform layer replacing upstream's
   android.c: globals, machine table, margins, ROM loading by memmap,
   pixel sinks, engine reset, CRC table, integer sound, trace/watch
@@ -26,13 +29,17 @@ docs/BUILDING.md (build) before changing how the core works.
   and axes, one raster frame via upstream's `uvi()`/`newpvi()`,
   picture crop/conversion, bus and registers.
 - `waterbox/waterbox.config`, `file_slots.json`,
-  `default_keybinds.json`, `package-licenses.json` - the package
-  declarations. `licenses/` holds the upstream terms note.
+  `default_keybinds.json`, `package-licenses.json`, `languages/` -
+  the package declarations and the 26 language tables (en plus 25
+  translations, identical keys in each; default bindings use
+  Chimera's key names such as Number0-Number9 for digits).
+  `licenses/` holds the upstream terms note.
 - `waterbox/run-native.c`, `waterbox/run-wbx.c`,
   `waterbox/gate-harness.h` - the shared gate harness.
-- `tests/` - `make-testprog.py` (two 2650 test programs assembled in
-  the script), `results.py`, `make-project.py`, `run-frontend.sh`,
-  `check-key-names.py`. `games-local/{arc,vc}/` holds cartridges of
+- `tests/` - `make-testprog.py` (three 2650 test programs assembled
+  in the script: Arcadia, VC 4000 and Elektor TVC), `results.py`,
+  `make-project.py`, `run-frontend.sh`, `check-key-names.py`.
+  `games-local/{arc,vc,elektor}/` holds cartridges and cassettes of
   yours (ignored by git).
 
 ## Build and test (on Linux; WSL on this machine)
@@ -82,6 +89,10 @@ once and seen to fail.
 - No program (game) is committed or used as a test input; test
   programs are this repo's own (`tests/make-testprog.py`), local
   cartridges stay in ignored `tests/games-local/`.
+- Package texts live in `waterbox/languages/` (26 tables, identical
+  keys); `default_keybinds.json` uses Chimera's key names (digit
+  keys Number0-Number9). Chimera's package contract test and the
+  core's `check-key-names.py` cover them.
 - Plain language in commits, documents, comments; `.md` files ASCII.
 - Commits: `type(scope): what changed`, body with what/why/tested +
   numbers, explicit paths staged, no amend, no force push.
@@ -97,7 +108,7 @@ once and seen to fail.
   collisions, CHARLINE and the VC 4000 vblank interrupt land where
   the raster puts them. The picture is cropped from upstream's
   screen[] at the frame's end (Arcadia 128x208 at screen x17/y0,
-  VC 4000 128x200 at x21/y(20-hidetop)).
+  VC 4000 and Elektor 128x200 at x21/y(20-hidetop)).
 - Patch 0004 restores the colltable writes DroidArcadia dropped
   (present in WinArcadia): without them Arcadia sprite/background
   collisions never fire in the per-pixel renderer.

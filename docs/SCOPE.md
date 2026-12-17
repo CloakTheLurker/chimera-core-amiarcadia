@@ -18,9 +18,9 @@ the coin-ops inside the same machine files as the consoles, so
 out of the taken code, the ROM table, and the machine list, and
 the gate has to prove a coin-op ROM is refused.
 
-## The machines in v1
+## The machines
 
-Two console families, two machines in one package:
+Three machines in one package:
 
 - **Arcadia 2001** (machine `ARC2001`): the Emerson Arcadia 2001
   family (Bandai, Grandstand, Intervision, Leisure-Vision,
@@ -33,16 +33,21 @@ Two console families, two machines in one package:
   Voltmace, Waddingtons, and the rest), c. 1978. Signetics 2650,
   Signetics 2636 PVI (the earlier sibling of the 2637). Region
   setting: PAL default (50), NTSC selectable (60).
+- **Elektor TV Games Computer** (machine `ELEKTOR`): the 1979
+  hobby-module computer on the same 2650 and 2636 PVI as the VC
+  4000, with an expanded memmap carrying an AY-3-8910 pair.
+  Region setting: PAL default (50), NTSC selectable (60). Loads
+  TVC cassettes (`.tvc`).
 
-Both are declared as the `machine` enum setting, with a `region`
-enum setting (NTSC/PAL) shown for both. The frontend takes the
-frame rate from the core's `GetVsyncNumerator/Denominator` (the
-chimera-core-ares pattern), so PAL projects in either machine run
-at 50 and NTSC at 60 from the same package.
+All three are declared as the `machine` enum setting, with a
+`region` enum setting (NTSC/PAL) shown for each. The frontend takes
+the frame rate from the core's `GetVsyncNumerator/Denominator` (the
+chimera-core-ares pattern), so PAL projects in any machine run at
+50 and NTSC at 60 from the same package.
 
 ### Excluded: Zaccaria and Kitronix coin-ops
 
-Not in v1, in any form:
+Not in the package, in any form:
 
 - Zaccaria (1979-1981): Astro Wars, Galaxia, Laser Battle,
   Lazarian.
@@ -67,10 +72,10 @@ about the coin-ops is deferred into the core and left switchable:
 if they are ever wanted, that is a new scope and a new decision,
 not a setting in this package.
 
-### Deferred and out
+### Out
 
-Nothing is deferred past v1: the Elektor TV Games Computer
-(1979) shipped as the third machine (see The machines). It
+Nothing is deferred: the Elektor TV Games Computer
+(1979) ships as the third machine (see The machines). It
 shares the 2650 and the 2636 PVI with the VC 4000 (upstream
 memmaps E basic and F expanded, `elektor.c`), and its
 cassette format, BIOS variants and AY sound shipped with it.
@@ -81,7 +86,7 @@ Signetics Instructor 50, Signetics TWIN, Central Data 2650,
 PHUNSY, Ravensburger Selbstbaucomputer, Hofacker MIKIT 2650,
 AY-3-8500/8550/8600 Pong systems, VTech Type-right. Each brings
 tape, printers, floppies or a full keyboard; none is a variant
-of the two console machines, and taking any of them in would
+of the machines above, and taking any of them in would
 roughly double the core.
 
 ## What is taken from upstream, and the licence problem
@@ -246,7 +251,7 @@ video file, cross-checked against upstream `arcadia.c`:
   buttons are wired to keypad **2** - there is no separate fire
   bit - and the wrapper's Fire button must therefore press
   keypad 2, not invent a line. Palladium adds four keys a
-  player at $1903/$1907; in v1 they read as no key (no console
+  player at $1903/$1907; here they read as no key (no console
   we target needs them to boot, and the keypad has no Chimera
   buttons to spare for keys no movie can use - recorded here so
   the omission is a decision, not an accident).
@@ -350,10 +355,10 @@ counts rather than the derived rational.
 This is the part upstream's GUI-centric input model does not
 carry over, and the scope's main design work.
 
-Both consoles give each player: a two-axis analogue joystick
+The machines give each player: a two-axis analogue joystick
 (potentiometers, read through the PVI converters under FLAG/MUX
 control at $19FE/$19FF on the Arcadia, the $1Fxx paddle registers
-on the VC 4000), a 12-key keypad, and a fire button that is
+on the VC 4000 and Elektor), a 12-key keypad, and a fire button that is
 keypad 2. The console itself adds Start and Option/Select (and
 a Reset that restarts the CPU at $0000, which Chimera provides by
 reloading state, not by a button).
@@ -362,10 +367,11 @@ Analogue axes are real in CSX (verified 2026-12-13 in
 `C:\chimera-csx`: the engine applies movie axis values through
 `SetAxis` on advance and on seek, the movie format records them
 per frame, and chimera-core-ares already declares axes in its
-config). v1 therefore declares four axes - P1/P2 stick X and Y,
+config). The package therefore declares four axes - P1/P2 stick X and Y,
 range -128..127, neutral 0 - and maps them into the paddle
 registers with upstream's digital scale (`machines[].digipos`:
-centre byte 112, extremes 1 and 225 on both families; the
+centre byte 112, extremes 1 and 225 on the Arcadia 2001 and
+VC 4000, centre 111 on the Elektor; the
 per-axis direction of that scale is a build-time check against
 the test program's echo). Digital directions are kept as well,
 merged in the wrapper: a pressed Up/Down/Left/Right button
@@ -473,7 +479,7 @@ scrolls via $18FE/$18FF) get their final-line state, which is
 what upstream's per-line renderer also ends the frame showing
 in all but the raced lines; any title that visibly races is
 recorded as a known limit, not fixed by simulating the beam
-in v1.
+in this core.
 
 ## The wrapper (waterbox/cinterface.cpp)
 
@@ -484,8 +490,8 @@ the guest-memory machine state (`memory[32K]` including ROM,
 RAM and the PVI window, CPU registers and cycle counters, PVI
 registers and collision latches, paddle and keypad bytes, the
 deterministic randomiser counter, frame and audio counters).
-The picture buffer, the input-poll flag and (phase 2) the trace
-buffer and watch table are ECL_INVISIBLE, so a savestate is the
+The picture buffer, the input-poll flag, the trace buffer and the
+watch table are ECL_INVISIBLE, so a savestate is the
 guest memory copy and a Turbo seek stores the same bytes drawn
 or not - the check every core now runs. Upstream's COS
 serialisation and snapshot formats are not used.
@@ -548,7 +554,10 @@ nominal vsync 60/1 with the exact per-region rationals
 exported; audio 32,768 Hz, capacity 1024 samples a frame, 2
 channels; deterministic; no firmware. Controls and axes as
 listed under Input; the tables in `cinterface.cpp` and
-`waterbox.config` must agree, checked by the gate.
+`waterbox.config` must agree, checked by the gate. Beside the core
+the package carries the 26 language tables (`waterbox/languages/`,
+English plus 25 translations with identical keys), `file_slots.json`,
+`default_keybinds.json` and the licence texts.
 
 ## Savestate shape
 
@@ -564,43 +573,56 @@ drawn.
 
 ## Tests (gambatte/minima68 rules: own test inputs, broken first)
 
-- `tests/make-testprog.py` writes one 2650 program, machine code
-  assembled in the script, runnable on both machines: it draws
-  built-in and user-defined characters, places a sprite, sets
-  tone and noise registers, echoes both keypads and both paddle
-  axes into screen RAM, polls SENSE to count frames into RAM,
-  reads the collision registers (twice, for the read-once
-  reset) after overlapping a sprite with the background, and -
-  on the VC 4000 build - enables interrupts and counts vblank
-  interrupts in RAM. No game ROM is committed.
+- `tests/make-testprog.py` writes three 2650 programs of this
+  repository's own, machine code assembled in the script (one per
+  machine: Arcadia, VC 4000 and Elektor TVC): each draws built-in
+  and user-defined characters, places a sprite, sets sound
+  registers, echoes keypads, paddles and collisions into a results
+  block, polls SENSE to count frames into RAM, and reads the
+  collision registers twice for the read-once reset. The VC 4000
+  and Elektor programs enable interrupts and count vblank
+  interrupts in RAM; the Elektor cassette loads at $0900 with the
+  boot jump at $0900 and the interrupt-handler jump at $0903, as
+  the monitor vectors the frame-1 vblank through ($08B9). No game
+  ROM is committed.
 - Gate (run-native vs run-wbx): N frames -> identical BGRA
   picture hash, audio sequence and RAM dumps in both builds;
-  savestate round-trip continues identically; the testprog
-  boots to its expected picture and frame count under
-  ARC2001-NTSC, ARC2001-PAL, VC4000-PAL; frame cycle counts
-  assert the frozen rationals (14,868/14,869 Bresenham NTSC,
-  17,706 PAL); lag counts 0 when the program polls SENSE and
-  reads its keypad every frame; a COS-headed image naming a
-  Zaccaria memmap and one naming a Malzak memmap are each
-  refused by name; an oversize ROM is refused.
+  savestate round-trip continues identically; the test programs
+  boot to their expected pictures and frame counts under
+  ARC2001-NTSC, ARC2001-PAL, VC4000-PAL and ELEKTOR-PAL; frame
+  cycle counts assert the frozen rationals (14,868/14,869
+  Bresenham NTSC, 17,706 PAL), with Elektor's cpl=226 raster
+  measured around 17,646 and pinned by the gate; lag counts 0
+  when the program polls SENSE and reads its keypad every frame;
+  a COS-headed image naming a Zaccaria memmap and one naming a
+  Malzak memmap are refused by name; an oversize ROM, a raw `.bin`
+  on the Elektor machine and an over-long TVC cassette are refused.
 - Frontend test in real Chimera: project with the test program,
   run frames (including with axis values set), save/load,
   advance; `engine:turbo-states` check; PAL project reports
   the exact 3,546,895/70,824 vsync from the export.
 - Games of yours (`tests/games-local/`, ignored by git): a
-  spread of Arcadia and VC 4000 cartridges run 2,000 frames
-  through both runners to the same hash. A skip is not a pass.
+  spread of Arcadia and VC 4000 cartridges and, when supplied,
+  Elektor `.tvc` cassettes run 2,000 frames through both runners
+  to the same hash. A skip is not a pass.
 - Break the test on purpose once per leg (swapped paddle bits,
   wrong sprite offset, SENSE inverted, coin-op refusal removed)
   and see the gate fail before trusting it.
 
-## Explicitly out of v1
+## Explicitly out
 
 - Zaccaria and Kitronix coin-ops, as above: files, memmaps,
   ROM-table entries, bezels, DIP switches, hi-scores, coin
   buttons - all of it, with a gate leg proving refusal.
 - Every other WinArcadia machine (trainers, computers, Pong,
   Type-right).
+- Upstream's third-party WinArcadia images that would violate
+  copyright (box art scans, overlay card photos, bezel art,
+  hardware and product photos, game glyph icons and similar
+  artwork clear the Wikimedia Commons threshold of originality);
+  they are deleted from the working tree, and only the developer's
+  own images, simple UI/machine icons, diagrams and cursor glyphs
+  remain. See extern/UPSTREAM.md.
 - Upstream's own-code/text/image container formats and ZIP
   loading in `formats.c`.
 - Per-game hardware hacks from `games.h` beyond memmap and
@@ -724,18 +746,21 @@ build, item 2).
 4. Whether any title in the `patchrom` compatibility list
    (item 11) fails unpatched on a games-local run; each proof
    becomes a named patch.
-5. The trimmed CRC table's region field, if any: v1 keeps
+5. The trimmed CRC table's region field, if any: the package keeps
    region a user setting (NTSC Arcadia, PAL VC 4000 and Elektor
    defaults) and uses the table for memmap only.
 
-## Status (2026-12-14): Route B built and gated; Elektor third machine
+## Status: Route B built and gated; Elektor third machine; 26 languages
 
 Route B was taken on the owner's instruction. The package builds
-(native reference + miniBox guest, `check-wbx` clean) and the gate
-ends **68 passed, 0 failed, 1 skipped** (key-names needs a
-`key_codes.inc` CSX does not carry; games-local needs cartridges of
-yours). The engine legs play the test program in Chimera's own
-headless runner against the real produced package.
+(native reference + miniBox guest, `check-wbx` clean) and, with the
+local cartridges in `tests/games-local/` (ignored by git: 9 Arcadia
+and 11 VC 4000), the gate ends **68 passed, 0 failed, 1 skipped**
+(the key-name check needs a `key_codes.inc` CSX does not carry;
+without local cartridges the 20 game legs skip too). The package
+carries the 26 language tables. The engine legs play the test
+program in Chimera's own headless runner against the real produced
+package.
 
 Deviations from the frame model above, taken during the build and
 recorded in AGENTS.md: the frame runner is upstream's
@@ -755,8 +780,10 @@ logger and memory watches shipped with it, on the CPU's
 fetch/read/write hooks. Known limits beyond the scope's list: the VC 4000
 explosion effect is shaped noise while held, not upstream's
 sampled burst; the Kaboom pitch-0 click is not played; Escape and
-Robot Killer keep their undithered colours; no real cartridge was
-run (no dumps on the build machine).
+Robot Killer keep their undithered colours; the 20 local cartridges
+in tests/games-local/ were run, but no real Elektor cassette was run
+(no cassettes on hand) and upstream's third-party WinArcadia images
+are removed (see extern/UPSTREAM.md).
 
 ## Effort estimate
 
@@ -771,5 +798,5 @@ Total roughly nine to twelve focused days. Route C (fresh
 machine) adds about a week for the 2650+PVI/UVI written from the
 data books, and forfeits upstream's per-title knowledge.
 The Elektor machine with its trace/watches scope shipped after
-v1 on the same pattern. Publishing and the roster row remain
+the first build on the same pattern. Publishing and the roster row remain
 the owner's.

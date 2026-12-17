@@ -1,21 +1,22 @@
 # chimera-core-amiarcadia
 
 AmiArcadia: James Jacobs' WinArcadia/DroidArcadia engine as a Chimera
-core: the Signetics
-2650 console family it emulates, minus the coin-ops. Built and
-gated: the gate ends 68 passed, 0 failed, 1 skipped
-(the key-name check needs a `key_codes.inc` CSX does not carry, and
-no local cartridges were supplied for the games leg). Read
-docs/SCOPE.md for the scope and verified hardware facts,
-docs/BUILDING.md for building, and AGENTS.md for the rules and the
-decisions already taken.
+core: the Signetics 2650 machines it emulates, minus the coin-ops.
+Built and gated: with the local cartridges in `tests/games-local/`
+the gate ends 68 passed, 0 failed, 1 skipped (the key-name check
+needs a `key_codes.inc` CSX does not carry; without local cartridges
+the game legs skip too). Read docs/SCOPE.md for the scope and
+verified hardware facts, docs/BUILDING.md for building, and
+AGENTS.md for the rules and the decisions already taken.
 
 It produces one file, `amiarcadia.chimeraCore`: the pinned
 DroidArcadia console engine (extern/amiarcadia, with numbered
-patches cutting the coin-ops out), a platform layer
+patches cutting the coin-ops out and the third-party WinArcadia
+images that would violate copyright removed), a platform layer
 (waterbox/platform.c) in place of upstream's android.c, integer
 sound including the Elektor AY-3-8910 pair, trace and memory
-watches, and three machines:
+watches, the package declarations and 26 language tables, and
+three machines:
 
 - **Arcadia 2001** (machine `ARC2001`): Signetics 2650 + 2637 UVI,
   NTSC or PAL, 128x208 picture.

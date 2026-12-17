@@ -29,6 +29,10 @@ Only the console engine files are compiled
 shim and the Zaccaria/Kitronix coin-op files are not built.
 The platform layer is `waterbox/platform.c` (upstream's `android.c` is not
 compiled), and `waterbox/cinterface.cpp` is what Chimera calls.
+Upstream's third-party WinArcadia images that would violate copyright
+(box art scans, overlay card photos, bezel art, hardware/product
+photos, game glyph icons and similar) are deleted from the working
+tree; see `extern/UPSTREAM.md` for what was removed and kept.
 
 Changes from upstream are numbered patches in `patches/`, never edits
 left in the submodule tree:
@@ -83,7 +87,9 @@ waterbox/build-package.sh -r <chimera checkout>
 ```
 
 builds the sandbox core and writes `build/Cores/amiarcadia.chimeraCore`
-in that checkout. `tests/make-project.py` writes a project for a
+in that checkout. Beside `core.wbx` the package carries `waterbox.config`,
+`file_slots.json`, `default_keybinds.json`, the 26 language tables in
+`languages/` and the licence texts. `tests/make-project.py` writes a project for a
 cartridge, which Chimera's `chimera-run --project` then plays.
 
 ## The tests
@@ -96,17 +102,19 @@ It runs every test and says, for each, what was compared. Everything
 runs with no file of anyone's: `tests/make-testprog.py` writes 2650
 test programs of this repository's own (one per machine) that draw
 characters and a sprite, set the sound registers, count frames by
-polling SENSE, count VC 4000 interrupts, and echo keypad, paddle and
-collision reads into a results block; `tests/results.py` reads it.
+polling SENSE, count VC 4000 and Elektor interrupts, and echo
+keypad, paddle and collision reads into a results block;
+`tests/results.py` reads it.
 
-As built and gated: **68 passed, 0 failed, 1 skipped**
-(the key-name check needs a `key_codes.inc` CSX does not carry;
-the games-local leg needs cartridges of yours in
+As built and gated: with the local cartridges in
+`tests/games-local/` (ignored by git) the gate ends **68 passed,
+0 failed, 1 skipped** (the key-name check needs a `key_codes.inc`
+CSX does not carry). Without local cartridges in
 `tests/games-local/arc/`, `tests/games-local/vc/` or
-`tests/games-local/elektor/` (`.tvc`), 2,000 frames
-each through both runners). The gate's engine legs play the test
-program in Chimera's own headless runner and compare its RAM with the
-sandbox runner's, including live input polls. Several legs failed
+`tests/games-local/elektor/` (`.tvc`), the game legs skip too
+(2,000 frames each through both runners). The gate's engine legs
+play the test program in Chimera's own headless runner and compare
+its RAM with the sandbox runner's, including live input polls. Several legs failed
 during development on real bugs (button layout, paddle register,
 collision table, trace export visibility) and pass now; that is the
 broken-on-purpose evidence for those legs.
