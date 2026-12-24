@@ -1,0 +1,192 @@
+name: chimera waterbox core
+
+# Builds the core from a fresh clone, tests it, and publishes the package.
+#
+# The tests need no file of anyone's here: test programs of this
+# repository's (tests/make-testprog.py) exercise the three machines,
+# their buttons, paddles, interrupts, sound, collisions, SENSE, watches,
+# trace and refusals. So these run here, as before a push:
+#   - the source is the pinned commit, and the package declares the
+#     controls the core has, with key names Chimera knows;
+#   - every button, axis, lag frame, sound path, the RAM domain, savestate
+#     round trips and the sandboxed core give the native build's results;
+#   - breakpoints and watchpoints, the trace and the refusal legs;
+#   - the package runs the test programs in Chimera's headless runner;
+#   - Chimera's own checks of the package pass.
+# What does not run here: games and cassettes of yours, which
+# tests/games-local holds where they exist (the game legs skip and are not
+# required below).
+
+on:
+  pull_request:
+    branches: [ "main" ]
+    paths:
+      - '**'
+      - '!**.md'
+      - '!**.txt'
+      - '!docs/**'
+      - '!licenses/**'
+      - '!LICENSE'
+      - '!COPYING'
+      - '!NOTICE'
+      - 'meson_options.txt'
+      - 'tests/**/*.txt'
+  push:
+    branches: [ "main" ]
+    paths:
+      - '**'
+      - '!**.md'
+      - '!**.txt'
+      - '!docs/**'
+      - '!licenses/**'
+      - '!LICENSE'
+      - '!COPYING'
+      - '!NOTICE'
+      - 'meson_options.txt'
+      - 'tests/**/*.txt'
+  workflow_dispatch:
+  schedule:
+    # 06:20 UTC. A nightly is published only when main moved since the last
+    # one; the shared publishing workflow checks.
+    - cron: '20 6 * * *'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+env:
+  CHIMERA_REF: main
+
+jobs:
+
+  gate:
+    name: build and test for ${{ matrix.arch }} (native against sandbox, the package, Chimera's package checks)
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-24.04
+          - arch: aarch64
+            runner: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: recursive
+
+      - name: Check out Chimera
+        uses: actions/checkout@v6
+        with:
+          repository: ToolAssisted-run/chimera
+          ref: ${{ env.CHIMERA_REF }}
+          path: chimera-checkout
+          submodules: recursive
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends meson ninja-build build-essential cmake pkg-config python3 curl xz-utils patch libgl1-mesa-dev libegl-dev libx11-dev libxext-dev libasound2-dev
+
+      - name: Cache Qt
+        uses: actions/cache@v4
+        with:
+          path: ~/qt
+          key: qt-6.12.0-linux-${{ matrix.arch }}-aqt-3.3.0
+
+      - name: Build Chimera (the engine, chimera-run and the window)
+        run: chimera-checkout/tools/ci-chimera.sh "$HOME/qt"
+
+      - name: Cache miniBox's sandbox toolchain
+        uses: actions/cache@v4
+        with:
+          path: |
+            chimera-checkout/extern/chimera-common-minibox/build/meson-linux
+            chimera-checkout/extern/chimera-common-minibox/build/meson-cpp
+          key: guest-cpp-${{ runner.os }}-${{ matrix.arch }}-${{ hashFiles('chimera-checkout/extern/chimera-common-minibox/.git') }}-${{ hashFiles('chimera-checkout/extern/chimera-common-minibox/meson.build') }}
+
+      - name: Build miniBox (the sandbox, and its C++ toolchain)
+        run: |
+          mb="$PWD/chimera-checkout/extern/chimera-common-minibox"
+          [ -f "$mb/build/meson-linux/build.ninja" ] || meson setup "$mb/build/meson-linux" "$mb"
+          meson compile -C "$mb/build/meson-linux"
+          [ -f "$mb/build/meson-cpp/build.ninja" ] || meson setup "$mb/build/meson-cpp" "$mb" -Dguest_cpp=true
+          meson compile -C "$mb/build/meson-cpp"
+
+      - name: Lay the patches over the pinned WinArcadia tree
+        run: sh ./waterbox/apply-patches.sh
+
+      - name: Build the native reference and the sandbox runner
+        run: |
+          meson setup build/meson-native -Dminibox_dir="$PWD/chimera-checkout/extern/chimera-common-minibox"
+          ninja -C build/meson-native
+
+      - name: Build the sandboxed core and the package
+        # The commit is the version the package is stamped with: this is the
+        # build that is published, so it is what a movie can name. A package
+        # built by hand is stamped "+local" instead.
+        env:
+          CORE_VERSION: ${{ github.sha }}
+        run: sh ./waterbox/build-package.sh -r "$GITHUB_WORKSPACE/chimera-checkout"
+
+      - name: Run the test script
+        # A run in which these did not pass has tested nothing, so they are
+        # asked for by name.
+        env:
+          CHIMERA_ROOT: ${{ github.workspace }}/chimera-checkout
+        run: |
+          rc=0
+          bash ./waterbox/run-gate.sh > gate.out 2>&1 || rc=$?
+          cat gate.out
+          [ "$rc" -eq 0 ]
+          for t in source:pinned package:fresh package:controls package:controls-elek package:key-names \
+                   prog:runs prog:runs-vc prog:interrupts prog:runs-elek prog:interrupts-elek \
+                   prog:buttons prog:axes prog:buttons-elek prog:axes-elek prog:lag \
+                   prog:sound prog:sound-elek prog:sound-filter prog:sandbox \
+                   prog:presses-change-the-run prog:state-every-frame prog:state-other-box \
+                   prog:state-rewind prog:sandbox-elek prog:domain \
+                   watch:exports watch:execute watch:read-write watch:value watch:replace-write \
+                   watch:replace-read watch:load watch:full watch:any watch:determinism trace:sandbox \
+                   watch:execute-elek watch:read-write-elek watch:determinism-elek trace:sandbox-elek \
+                   refused:no-game refused:empty refused:too-long refused:coinop \
+                   refused:bin-on-elek refused:too-long-elek \
+                   engine:project engine:input-polls engine:project-elek; do
+            grep -q "^$t  *PASS " gate.out || { echo "$t did not pass"; exit 1; }
+          done
+
+      - name: Chimera's checks of the package
+        env:
+          CHIMERA_CORES_DIR: ${{ github.workspace }}/chimera-checkout/build/Cores
+        run: chimera-checkout/build/meson-linux/source/ui/test-packages
+
+      - name: Upload the package
+        uses: actions/upload-artifact@v7
+        with:
+          name: amiarcadia-${{ github.sha }}-${{ matrix.arch }}
+          path: chimera-checkout/build/Cores/amiarcadia.chimeraCore
+          if-no-files-found: error
+
+      - name: Upload the test output on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: build-logs-${{ matrix.arch }}
+          path: gate.out
+
+  publish:
+    # What passed above, published as this core's own release: a dated `nightly-
+    # YYYY-MM-DD` from the scheduled run or one started by hand (a push to main
+    # publishes nothing), through the one workflow every Chimera core publishes
+    # with.
+    name: publish
+    needs: [ gate ]
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    permissions:
+      contents: write
+    uses: ToolAssisted-run/chimera/.github/workflows/publish-core.yml@main
+    with:
+      core-id: amiarcadia
+      artifact: amiarcadia-${{ github.sha }}
+      package: amiarcadia.chimeraCore
+      arches: x86_64 aarch64
