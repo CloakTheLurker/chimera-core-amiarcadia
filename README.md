@@ -40,8 +40,9 @@ Explicitly out, per the owner's instruction of 2026-12-13:
 A COS snapshot naming one is refused by name at load, and the gate
 proves it. Also out: every other WinArcadia machine (trainers,
 computers, Pong systems, Type-right). Upstream's terms are non-commercial use
-only (see licenses/amiarcadia.txt); publishing and the roster row
-in Chimera are the owner's to decide.
+only (see licenses/amiarcadia.txt). The repository is published at
+https://github.com/CloakTheLurker/chimera-core-amiarcadia with packages on its
+Releases page; the roster row in Chimera is the owner's to decide.
 
 ## Build and test
 

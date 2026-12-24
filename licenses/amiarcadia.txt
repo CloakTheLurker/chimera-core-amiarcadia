@@ -3,11 +3,11 @@ by James Jacobs (Amigan Software)
 https://amigan.yatho.com/  (Emerson Arcadia 2001 Central)
 
 The engine files compiled into this package (extern/amiarcadia:
-2650.c, arcadia.c, pvi.c, interton.c and the headers da.h, engine.h,
-games.h, arcadia.h, interton.h, at the pinned fork commit recorded
-in extern/UPSTREAM.md) are James Jacobs' work, taken from the
-source-available releases on the site above and from the
-warmenhoven/amiarcadia libretro fork of DroidArcadia.
+2650.c, arcadia.c, pvi.c, interton.c, elektor.c and the headers
+da.h, engine.h, games.h, arcadia.h, interton.h, elektor.h, at the
+pinned fork commit recorded in extern/UPSTREAM.md) are James Jacobs'
+work, taken from the source-available releases on the site above
+and from the warmenhoven/amiarcadia libretro fork of DroidArcadia.
 
 Terms: the libretro fork carries no licence file and states the
 upstream terms as non-commercial use only ("Non-commercial use
@@ -19,8 +19,12 @@ beyond that is the upstream author's to grant.
 The Zaccaria and Kitronix coin-op files (zaccaria.*, malzak.*,
 coin-ops.c) are NOT part of this package: they are not compiled,
 and patches/ removes their memmaps and branches from the shared
-files. The Elektor TV Games Computer code is likewise not
-compiled in v1.
+files. The Elektor TV Games Computer is included, compiled from
+upstream's elektor.c and elektor.h under the same terms.
+
+Upstream's third-party WinArcadia images that would violate
+copyright are removed from the working tree (see extern/UPSTREAM.md);
+they are not compiled or packaged either way.
 
 This repository's own files (waterbox/cinterface.cpp,
 waterbox/platform.c, tests, build scripts) are MIT - see

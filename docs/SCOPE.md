@@ -652,7 +652,9 @@ drawn.
 - Trace logger, registers panel and memory watches: on the
   CPU's fetch/read/write hooks, after the gate passed without
   them (shipped with the Elektor machine).
-- Publishing, the roster row in Chimera: the owner's.
+- The roster row in Chimera: the owner's. The repository is published
+  at https://github.com/CloakTheLurker/chimera-core-amiarcadia under
+  the non-commercial upstream terms.
 
 ## Verifications done (2026-12-13, before the build)
 
@@ -810,5 +812,6 @@ Total roughly nine to twelve focused days. Route C (fresh
 machine) adds about a week for the 2650+PVI/UVI written from the
 data books, and forfeits upstream's per-title knowledge.
 The Elektor machine with its trace/watches scope shipped after
-the first build on the same pattern. Publishing and the roster row remain
-the owner's.
+the first build on the same pattern. The repository is published
+at https://github.com/CloakTheLurker/chimera-core-amiarcadia; the
+roster row in Chimera remains the owner's to decide.

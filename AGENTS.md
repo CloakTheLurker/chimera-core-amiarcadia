@@ -102,7 +102,9 @@ once and seen to fail.
 - Route B extraction (owner's instruction, 2026-12-13): vendor the
   DroidArcadia console files from the pinned warmenhoven fork;
   upstream's terms are non-commercial use only (see `licenses/`).
-  Publishing remains the owner's to decide, with that constraint.
+  Publishing was approved by the owner on 2026-12-23: the repository
+  is https://github.com/CloakTheLurker/chimera-core-amiarcadia, with
+  releases cut from clean builds under the non-commercial constraint.
 - The frame runner is upstream's `uvi()`/`newpvi()` (CPU interleaved
   per pixel), not a hand-written instruction-step loop: SENSE,
   collisions, CHARLINE and the VC 4000 vblank interrupt land where
@@ -138,6 +140,6 @@ once and seen to fail.
 
 ## What is the owner's to decide
 
-Publishing (under the non-commercial upstream terms), the roster
-row in Chimera, moving the submodule pin, and whether the
-patchrom compatibility titles are ever taken in.
+The roster row in Chimera, moving the submodule pin, whether the
+patchrom compatibility titles are ever taken in, and any licence
+change beyond the non-commercial upstream terms.
