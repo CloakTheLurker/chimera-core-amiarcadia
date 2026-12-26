@@ -994,7 +994,11 @@ int da_identify(const unsigned char *rom, int size, int *region_out)
  * on the one system bus, hits carry the access byte, reads and writes
  * may be answered with a replacement. Tables are invisible (in no
  * savestate), like the other cores'. */
-ECL_INVISIBLE static char g_da_trace[8 << 20];
+#define DA_TRACE_BYTES (8 << 20)
+/* The trace buffer lives in the invisible heap, allocated when tracing is
+ * first enabled: the same 8 MiB capacity and lifetime as before, but not
+ * stored as zero bytes in core.wbx's .invis section. */
+ECL_INVISIBLE static char *g_da_trace;
 ECL_INVISIBLE static int g_da_trace_used, g_da_trace_lines, g_da_trace_enabled, g_da_trace_overflow;
 ECL_INVISIBLE static uint64_t g_da_memcb;
 ECL_INVISIBLE static uint64_t g_da_memcb_pc;
@@ -1029,16 +1033,24 @@ static int da_watch_fire(int kind, int address, unsigned value, unsigned *replac
 	return 0;
 }
 
+static int da_trace_ensure(void)
+{
+	if (!g_da_trace)
+		g_da_trace = (char *)alloc_invisible(DA_TRACE_BYTES);
+	return g_da_trace != NULL;
+}
+
 static void da_trace_clear(void)
 {
 	g_da_trace_used = g_da_trace_lines = g_da_trace_overflow = 0;
-	g_da_trace[0] = '\0';
+	if (g_da_trace)
+		g_da_trace[0] = '\0';
 }
 
 EXPORT void da_trace_fetch(unsigned int pc)
 {
 	g_da_memcb_pc = pc;
-	if (g_da_trace_enabled)
+	if (g_da_trace_enabled && g_da_trace)
 	{
 		char line[128];
 		int len, i, n;
@@ -1057,7 +1069,7 @@ EXPORT void da_trace_fetch(unsigned int pc)
 			n = sprintf(line, "%04X %s| R0:%02X R1:%02X R2:%02X R3:%02X PSU:%02X PSL:%02X",
 				pc & 0x7FFF, bytes, r[0], r[1], r[2], r[3], psu, psl);
 		}
-		if (g_da_trace_used + n + 1 > (int)sizeof g_da_trace)
+		if (g_da_trace_used + n + 1 > (int)DA_TRACE_BYTES)
 			g_da_trace_overflow = 1;
 		else
 		{
@@ -1089,12 +1101,17 @@ EXPORT unsigned char da_watch_write(int address, unsigned char value)
 
 ECL_EXPORT void TraceSetEnabled(int on)
 {
-	g_da_trace_enabled = on ? 1 : 0;
-	if (!on) da_trace_clear();
+	if (on)
+		g_da_trace_enabled = da_trace_ensure() ? 1 : 0;
+	else
+	{
+		g_da_trace_enabled = 0;
+		da_trace_clear();
+	}
 }
 ECL_EXPORT int TraceGetLineCount(void) { return g_da_trace_lines; }
 ECL_EXPORT int TraceGetUsedBytes(void) { return g_da_trace_used; }
-ECL_EXPORT const char *TraceGetBuffer(void) { return g_da_trace; }
+ECL_EXPORT const char *TraceGetBuffer(void) { return g_da_trace ? g_da_trace : ""; }
 ECL_EXPORT void TraceClear(void) { da_trace_clear(); }
 ECL_EXPORT int TraceGetOverflow(void) { return g_da_trace_overflow; }
 ECL_EXPORT const char *TraceGetHeader(void) { return "2650: PC, bytes | R0 R1 R2 R3 PSU PSL"; }
